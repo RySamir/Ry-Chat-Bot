@@ -14,57 +14,39 @@ Prefix: `.` (dot)
 
 ## Run your own bot
 
-Anyone can run this bot with their **own** bot account:
+Same simple system as other forks — cookie in `Account.txt`, deploy, run:
 
 1. **Fork** this repo on GitHub (top right **Fork** button).
-2. Deploy your fork on **Render** or **Railway** (or any Node.js hosting):
-   - Render: New → Blueprint → choose your fork. `render.yaml` asks for
-     `ACCOUNT_COOKIE` and `PANEL_PASSWORD` during setup.
-   - Railway: New Project → Deploy from GitHub repo → choose your fork.
-3. In your hosting **Environment / Variables** add:
-   - `ACCOUNT_COOKIE` = your own bot account cookie/appState JSON
-   - `PANEL_PASSWORD` = a password you choose (8+ characters)
-
-   Without `ACCOUNT_COOKIE` the bot cannot log in and the logs will say
-   the cookie is a placeholder / no account credentials found.
+2. Make your fork **private** (your fork → Settings → Danger Zone →
+   Change visibility → Make private), so nobody can see your cookie.
+3. Open **`Account.txt`** in your fork, delete the instruction lines
+   and paste your own bot account cookie/appState JSON there. Commit.
 4. Set your owner/admin UID in `config.json`.
-5. **Redeploy**, wait for `LOGIN SUCCESS` in the deploy logs, then
-   test `.help` in a Messenger group.
+5. Deploy your fork on **Render** or **Railway** (or any Node.js hosting):
+   - Render: New → Blueprint → choose your fork.
+   - Railway: New Project → Deploy from GitHub repo → choose your fork.
+6. Wait for `LOGIN SUCCESS` in the deploy logs, then test `.help`
+   in a Messenger group.
 
-### Why is there no `account.txt` in this repo?
+That is all. No Environment variable setup is needed — the bot reads
+the cookie from `Account.txt` first.
 
-On purpose. `account.txt` holds a login cookie. If one cookie was
-included here, everyone who downloads the bot would log in to the
-**same** account, and anyone could take that account over. So each
-person uses their own cookie, only in their hosting variables.
+> ⚠️ Never put a real cookie in a **public** repo. Anyone who can see
+> it can log in as the bot account, and the cookie stays in commit
+> history even if you delete it later. Fork private first, then paste.
+> If a cookie was ever exposed, change the account password / log out
+> all sessions and use a fresh cookie.
 
-Running locally instead? Copy `account.example.txt` to `account.txt`,
-paste your own cookie JSON inside, and run `npm start`.
-`account.txt` is in `.gitignore`, so it will not be committed.
-Never commit or share your cookie.
+Optional: instead of the file, you may set `ACCOUNT_COOKIE` in your
+hosting Environment/Variables — it is used only as a fallback when
+`Account.txt` has no real cookie. `PANEL_PASSWORD` (8+ characters) is
+also optional, for the dashboard file editor.
 
 ## Install
 
 ```bash
 npm i
 ```
-
-## Setup
-
-1. Put your bot account cookie/appState JSON **only** in your hosting
-   variables (Railway: **Variables → New Variable**, name
-   `ACCOUNT_COOKIE`). The bot reads `ACCOUNT_COOKIE` first, then a
-   local `account.txt` file for private/local use only.
-2. **Never put a cookie in this repo.** A cookie committed to GitHub
-   stays in the commit history even if you delete the file later, and
-   anyone who can see the repo can log in as the bot account. If a
-   cookie was ever committed or exposed, change the account password /
-   log out all sessions and use a fresh cookie in hosting variables
-   only. Never share the cookie in chat.
-3. Set your owner/admin UID in `config.json`.
-4. Optional API keys and `PANEL_PASSWORD` go in hosting environment
-   variables, never in code.
-5. After setting `ACCOUNT_COOKIE`, redeploy on your hosting.
 
 ## Run
 

@@ -281,12 +281,13 @@ const currentVersion =
 const accountBaseDir =
   path.dirname(dirAccount);
 
-// Cookie sources, in order: ACCOUNT_COOKIE hosting variable first,
-// then these repo-root files. "account.text" is the common typo of
-// account.txt and is read as a fallback so a misnamed file still works.
+// Cookie sources, in order: the Account.txt / account.txt file first,
+// like other forks — paste your cookie in Account.txt and run. The
+// ACCOUNT_COOKIE hosting variable is only a fallback. "account.text"
+// is the common typo of account.txt and is read as a fallback too.
 const ACCOUNT_FILES = [
-  "account.txt",
   "Account.txt",
+  "account.txt",
   "account.text",
   "account2.txt"
 ];
@@ -731,7 +732,7 @@ function accountFileProblem(file) {
     if (!existsSync(file) || !statSync(file).isFile()) return "missing";
     const content = readFileSync(file, "utf8").trim();
     if (!content || content === "[]" || content === "{}") return "empty";
-    if (content.includes("Put your own bot cookie") || content.startsWith("//")) return "placeholder";
+    if (/put your own bot cookie|paste your own bot cookie/i.test(content) || content.startsWith("//")) return "placeholder";
     const parsed = detectAndParseAccount(content);
     if (!parsed) return "invalid";
     if (parsed.type === "appState") {
@@ -758,7 +759,7 @@ function logAccountFileProblem(file, problem) {
   if (loggedAccountProblems.has(key)) return;
   loggedAccountProblems.add(key);
   if (problem === "empty" || problem === "placeholder") {
-    log.warn("LOGIN", `${name} is ${problem === "empty" ? "empty" : "a placeholder"} — cookie is placeholder, set ACCOUNT_COOKIE in hosting Environment (Render/Railway) with your own cookie JSON, then redeploy. Trying the next cookie source...`);
+    log.warn("LOGIN", `${name} is ${problem === "empty" ? "empty" : "a placeholder"} — open Account.txt, delete the instruction lines and paste your own bot cookie/appState JSON there, then redeploy. Trying the next cookie source...`);
   } else if (problem === "invalid") {
     log.warn("LOGIN", `${name} does not contain a valid cookie (needs c_user/xs/datr). Trying the next cookie source...`);
   }
@@ -1366,13 +1367,9 @@ async function getAppStateToLogin(
     );
   }
 
-  // Cookie source order: ACCOUNT_COOKIE hosting variable, then
-  // account.txt, account.text, account2.txt. A forced file (account
-  // switch / same-account relogin) skips the variable on purpose.
-  if (!preferredFile) {
-    const envFirst = getAppStateFromEnv();
-    if (envFirst) return envFirst;
-  }
+  // Cookie source order: Account.txt / account.txt file first, like
+  // other forks. ACCOUNT_COOKIE hosting variable is checked only as a
+  // fallback after the files (see below).
 
   // Refreshed session on a persistent volume beats the repo cookie —
   // UNLESS account.txt is fresh: a newer account file, or one for a
@@ -1460,7 +1457,7 @@ async function getAppStateToLogin(
 
     log.error(
       "LOGIN",
-      "No account credentials found! Cookie is placeholder/missing — set ACCOUNT_COOKIE in hosting Environment (Render/Railway) with your own cookie JSON, then redeploy. Never commit a real cookie to a public repo."
+      "No account credentials found! Open Account.txt, delete the instruction lines and paste your own bot cookie/appState JSON there, then redeploy. Make your fork private first so nobody can see your cookie."
     );
 
     throw new Error("No account credentials found");
@@ -1676,7 +1673,7 @@ function getAppStateFromEnv() {
       log.info("SESSION", "Using cookie from hosting variable (ACCOUNT_COOKIE).");
       return state;
     }
-    log.warn("SESSION", raw.includes("\"...\"") || raw.includes("=...") ? "Hosting-variable cookie is a placeholder (values are \"...\") — put the real cookie JSON in ACCOUNT_COOKIE. Trying cookie files..." : "Hosting-variable cookie is missing c_user/xs/datr — ignoring it. Trying cookie files...");
+    log.warn("SESSION", raw.includes("\"...\"") || raw.includes("=...") ? "Hosting-variable cookie is a placeholder (values are \"...\") — paste your real cookie JSON in Account.txt instead." : "Hosting-variable cookie is missing c_user/xs/datr — ignoring it.");
   } catch (e) {
     log.warn("SESSION", `Hosting-variable cookie parse failed: ${e.message}`);
   }
