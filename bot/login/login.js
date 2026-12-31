@@ -3068,6 +3068,8 @@ global.GoatBot.reLoginBot =
       return;
     }
 
+    if (checkpointStopped || deadSessionStopped) { log.warn("ACCOUNT", "Relogin blocked: checkpoint/dead-session latch active. Fresh cookie in hosting + redeploy once."); return; }
+
     failedAccounts.clear();
 
     if (
