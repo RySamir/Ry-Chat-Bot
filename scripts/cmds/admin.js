@@ -1,4 +1,4 @@
-const { config } = global.GoatBot;
+const { config } = global.RyChatBot;
 const { writeFileSync } = require("fs-extra");
 
 module.exports = {

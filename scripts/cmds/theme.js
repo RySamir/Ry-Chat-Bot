@@ -206,9 +206,9 @@ module.exports = {
 
       return message.reply(replyData, (err, info) => {
         if (err || !info?.messageID) return;
-        if (!global.GoatBot?.onReply?.set) return;
+        if (!global.RyChatBot?.onReply?.set) return;
 
-        global.GoatBot.onReply.set(info.messageID, {
+        global.RyChatBot.onReply.set(info.messageID, {
           commandName,
           messageID: info.messageID,
           author: senderID,

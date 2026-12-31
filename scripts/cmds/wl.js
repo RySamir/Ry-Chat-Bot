@@ -40,7 +40,7 @@ module.exports = {
   },
 
   onStart: async function ({ api, event, message, args, threadsData, globalData }) {
-    const { config } = global.GoatBot;
+    const { config } = global.RyChatBot;
     const { client } = global;
 
     if (!config.whiteListMode) config.whiteListMode = { enable: false, whiteListIds: [] };

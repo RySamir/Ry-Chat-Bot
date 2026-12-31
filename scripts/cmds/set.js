@@ -12,7 +12,7 @@ module.exports = {
 
   onStart: async ({ args, event, api, usersData }) => {
 
-    const { config } = global.GoatBot;
+    const { config } = global.RyChatBot;
     const OWNER = config.adminBot?.[0];
     const devUsers = config.devUsers || [];
 

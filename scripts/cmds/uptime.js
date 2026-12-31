@@ -26,10 +26,10 @@ module.exports = {
     const ping = Math.max(0, Date.now() - Number(event.timestamp || Date.now()));
     const ram = (process.memoryUsage().rss / 1024 / 1024).toFixed(1);
     const totalRam = (os.totalmem() / 1024 / 1024 / 1024).toFixed(1);
-    const commands = global.GoatBot?.commands?.size ?? "N/A";
+    const commands = global.RyChatBot?.commands?.size ?? "N/A";
     const users = global.db?.allUserData?.length ?? "N/A";
     const groups = global.db?.allThreadData?.length ?? "N/A";
-    const prefix = global.utils?.getPrefix?.(event.threadID) ?? global.GoatBot?.config?.prefix ?? "¢";
+    const prefix = global.utils?.getPrefix?.(event.threadID) ?? global.RyChatBot?.config?.prefix ?? "¢";
     const now = new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka", hour12: true });
 
     const msg = [

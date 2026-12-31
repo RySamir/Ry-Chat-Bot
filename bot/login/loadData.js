@@ -58,7 +58,7 @@ module.exports = async function (api, createLine) {
     console.log(userLine);
 
     // Step 3: Auto sync (if enabled)
-    if (api && global.GoatBot?.config?.database?.autoSyncWhenStart === true) {
+    if (api && global.RyChatBot?.config?.database?.autoSyncWhenStart === true) {
         console.log(chalk.hex("#f5ab00")(createLine("🔄 AUTO SYNC")));
 
         const spin3 = startSpinner('Syncing thread data from Facebook...');

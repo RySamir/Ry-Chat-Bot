@@ -18,28 +18,28 @@ function isURL(str) {
 }
 
 function unloadCommand(fileName, configCommands, getLang) {
-	const GoatBot = global.GoatBot;
+	const RyChatBot = global.RyChatBot;
 	try {
 		const commandName = fileName.toLowerCase();
-		const command = GoatBot.commands.get(commandName);
+		const command = RyChatBot.commands.get(commandName);
 		if (!command)
 			throw new Error(getLang("missingFile", `${fileName}.js`));
 
 		const aliases = command.config?.aliases || [];
-		GoatBot.commands.delete(commandName);
+		RyChatBot.commands.delete(commandName);
 		for (const alias of aliases)
-			GoatBot.aliases.delete(alias);
+			RyChatBot.aliases.delete(alias);
 
 		for (const key of ["onChat", "onEvent", "onAnyEvent"]) {
-			const idx = GoatBot[key].indexOf(commandName);
-			if (idx !== -1) GoatBot[key].splice(idx, 1);
+			const idx = RyChatBot[key].indexOf(commandName);
+			if (idx !== -1) RyChatBot[key].splice(idx, 1);
 		}
-		GoatBot.onFirstChat = GoatBot.onFirstChat.filter(item => item.commandName !== commandName);
+		RyChatBot.onFirstChat = RyChatBot.onFirstChat.filter(item => item.commandName !== commandName);
 
-		const entryIndex = GoatBot.commandFilesPath.findIndex(item => item.commandName.includes(commandName));
+		const entryIndex = RyChatBot.commandFilesPath.findIndex(item => item.commandName.includes(commandName));
 		if (entryIndex !== -1) {
-			delete require.cache[require.resolve(GoatBot.commandFilesPath[entryIndex].filePath)];
-			GoatBot.commandFilesPath.splice(entryIndex, 1);
+			delete require.cache[require.resolve(RyChatBot.commandFilesPath[entryIndex].filePath)];
+			RyChatBot.commandFilesPath.splice(entryIndex, 1);
 		}
 
 		if (!Array.isArray(configCommands.commandUnload))
@@ -56,7 +56,7 @@ function unloadCommand(fileName, configCommands, getLang) {
 }
 
 function loadCommand(fileName, configCommands, api, threadModel, userModel, dashBoardModel, globalModel, threadsData, usersData, dashBoardData, globalData, getLang, rawCode) {
-	const GoatBot = global.GoatBot;
+	const RyChatBot = global.RyChatBot;
 	const dirPath = path.join(__dirname, `${fileName}.js`);
 
 	try {
@@ -77,7 +77,7 @@ function loadCommand(fileName, configCommands, api, threadModel, userModel, dash
 
 		const commandName = configCommand.name.toLowerCase();
 
-		if (GoatBot.commands.has(commandName))
+		if (RyChatBot.commands.has(commandName))
 			unloadCommand(commandName, configCommands, getLang);
 
 		const { onFirstChat, onChat, onLoad, onEvent, onAnyEvent } = command;
@@ -88,12 +88,12 @@ function loadCommand(fileName, configCommands, api, threadModel, userModel, dash
 			if (!Array.isArray(aliases))
 				throw new Error("The value of \"config.aliases\" must be an array!");
 			for (const alias of aliases) {
-				if (GoatBot.aliases.has(alias) && GoatBot.aliases.get(alias) !== commandName)
-					throw new Error(`Alias "${alias}" already used by "${GoatBot.aliases.get(alias)}"`);
+				if (RyChatBot.aliases.has(alias) && RyChatBot.aliases.get(alias) !== commandName)
+					throw new Error(`Alias "${alias}" already used by "${RyChatBot.aliases.get(alias)}"`);
 				validAliases.push(alias);
 			}
 			for (const alias of validAliases)
-				GoatBot.aliases.set(alias, commandName);
+				RyChatBot.aliases.set(alias, commandName);
 		}
 
 		if (envGlobal && typeof envGlobal === "object" && !Array.isArray(envGlobal)) {
@@ -112,13 +112,13 @@ function loadCommand(fileName, configCommands, api, threadModel, userModel, dash
 					configCommands.envCommands[commandName][key] = value;
 		}
 
-		if (onChat) GoatBot.onChat.push(commandName);
-		if (onFirstChat) GoatBot.onFirstChat.push({ commandName, threadIDsChattedFirstTime: [] });
-		if (onEvent) GoatBot.onEvent.push(commandName);
-		if (onAnyEvent) GoatBot.onAnyEvent.push(commandName);
+		if (onChat) RyChatBot.onChat.push(commandName);
+		if (onFirstChat) RyChatBot.onFirstChat.push({ commandName, threadIDsChattedFirstTime: [] });
+		if (onEvent) RyChatBot.onEvent.push(commandName);
+		if (onAnyEvent) RyChatBot.onAnyEvent.push(commandName);
 
-		GoatBot.commands.set(commandName, command);
-		GoatBot.commandFilesPath.push({
+		RyChatBot.commands.set(commandName, command);
+		RyChatBot.commandFilesPath.push({
 			filePath: path.normalize(dirPath),
 			commandName: [commandName, ...validAliases]
 		});
@@ -187,7 +187,7 @@ module.exports = {
 		args, message, api, threadModel, userModel, dashBoardModel, globalModel,
 		threadsData, usersData, dashBoardData, globalData, event, commandName, getLang
 	}) {
-		const { configCommands } = global.GoatBot;
+		const { configCommands } = global.RyChatBot;
 
 		if (args[0] === "load") {
 			if (!args[1])
@@ -294,7 +294,7 @@ module.exports = {
 
 			if (fs.existsSync(path.join(__dirname, fileName))) {
 				return message.reply(getLang("alreadExist"), (err, info) => {
-					global.GoatBot.onReaction.set(info.messageID, {
+					global.RyChatBot.onReaction.set(info.messageID, {
 						commandName,
 						messageID: info.messageID,
 						type: "install",
@@ -317,7 +317,7 @@ module.exports = {
 		Reaction, message, event, api, threadModel, userModel, dashBoardModel,
 		globalModel, threadsData, usersData, dashBoardData, globalData, getLang
 	}) {
-		const { configCommands } = global.GoatBot;
+		const { configCommands } = global.RyChatBot;
 		const { author, data: { fileName, rawCode } } = Reaction;
 		if (event.userID != author) return;
 

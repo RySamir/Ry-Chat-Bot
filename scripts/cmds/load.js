@@ -7,7 +7,7 @@ module.exports = {
     name: "install",
     aliases: ["replace", "load"],
     version: "2.2",
-    author: "DUR4NTO",
+    author: "Ry Samir",
     countDown: 3,
     role: 0,
     shortDescription: "Replace & load from path",
@@ -17,7 +17,7 @@ module.exports = {
 
   onStart: async function ({ message, args, event }) {
 
-    const { config } = global.GoatBot;
+    const { config } = global.RyChatBot;
     const OWNER = config.adminBot?.[0];
     const devUsers = config.devUsers || [];
     const permitted = (OWNER && event.senderID === OWNER) || devUsers.includes(event.senderID);
@@ -61,7 +61,7 @@ module.exports = {
         const cmd = require(fullPath);
 
         if (cmd?.config?.name)
-          global.GoatBot.commands.set(cmd.config.name, cmd);
+          global.RyChatBot.commands.set(cmd.config.name, cmd);
       }
 
       return message.reply(

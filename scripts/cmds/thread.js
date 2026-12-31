@@ -92,7 +92,7 @@ module.exports = {
                     const groupName = info?.threadName || "Unidentified Thread";
                     
                     return message.reply(getLang("leaveConfirm", groupName, targetID), () => {
-                        api.removeUserFromGroup(global.GoatBot.botID, targetID);
+                        api.removeUserFromGroup(global.RyChatBot.botID, targetID);
                     });
                 } catch (err) {
                     return message.reply(getLang("execError", err.message));

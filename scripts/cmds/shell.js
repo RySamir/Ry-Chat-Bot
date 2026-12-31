@@ -4,7 +4,7 @@ module.exports = {
   config: {
     name: "shell",
     version: "2.0",
-    author: "Samir",
+    author: "Ry Samir",
     countDown: 5,
     role: 2,
     shortDescription: "Execute shell commands",

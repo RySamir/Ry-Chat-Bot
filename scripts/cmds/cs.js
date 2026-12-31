@@ -8,7 +8,7 @@ async function getJSON(url) {
   return r.json();
 }
 function isAdmin(senderID) {
-  const c = (global.GoatBot && global.GoatBot.config) || {};
+  const c = (global.RyChatBot && global.RyChatBot.config) || {};
   const ids = [...(c.adminBot || []), ...(c.devUsers || [])].map(String);
   return ids.includes(String(senderID));
 }

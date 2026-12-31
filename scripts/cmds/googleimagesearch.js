@@ -132,7 +132,7 @@ module.exports = {
         attachment: fs.createReadStream(filePath)
       }, event.threadID);
 
-      global.GoatBot.onReply.set(msg.messageID, {
+      global.RyChatBot.onReply.set(msg.messageID, {
         commandName: this.config.name,
         messageID: msg.messageID,
         author: event.senderID,

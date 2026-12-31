@@ -38,7 +38,7 @@ module.exports = {
         attachment: await global.utils.getStreamFromURL(data.flag_image)
       }, (err, info) => {
         if (err) return;
-        global.GoatBot.onReply.set(info.messageID, {
+        global.RyChatBot.onReply.set(info.messageID, {
           commandName: this.config.name,
           messageID: info.messageID,
           author: senderID,
@@ -79,7 +79,7 @@ module.exports = {
         message.reply(`❌ Wrong! The correct answer was: ${Reply.correctAnswer}`);
       }
 
-      global.GoatBot.onReply.delete(Reply.messageID);
+      global.RyChatBot.onReply.delete(Reply.messageID);
 
     } catch (e) {
       return message.reply("❌ Processing Error.");

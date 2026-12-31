@@ -74,7 +74,7 @@ module.exports = {
       `🏴‍☠️ 𝗧𝗥𝗘𝗔𝗦𝗨𝗥𝗘 𝗛𝗨𝗡𝗧\n━━━━━━━━━━━━━━━━━━━━━━\n💰 Bet Amount: $${this.formatMoney(betAmount)}\n\nSelect a chest to open:\n📦 Chest 1\n📦 Chest 2\n📦 Chest 3\n📦 Chest 4\n📦 Chest 5\n\n👉 Reply with 1, 2, 3, 4, or 5 to choose!`
     );
 
-    global.GoatBot.onReply.set(promptMsg.messageID, {
+    global.RyChatBot.onReply.set(promptMsg.messageID, {
       commandName: this.config.name,
       messageID: promptMsg.messageID,
       author: senderID,
@@ -92,7 +92,7 @@ module.exports = {
       return message.reply("⚠️ Invalid choice! Please reply with 1, 2, 3, 4, or 5.");
     }
 
-    global.GoatBot.onReply.delete(messageID);
+    global.RyChatBot.onReply.delete(messageID);
     try { await api.unsendMessage(messageID); } catch (e) {}
 
     let userData = await usersData.get(author);

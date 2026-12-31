@@ -760,7 +760,7 @@ module.exports = {
 	config: {
 		name: "leave",
 		version: "3.0",
-		author: "NTKhang|| modified by Ry Samir",
+		author: "Ry Samir",
 		category: "events"
 	},
 

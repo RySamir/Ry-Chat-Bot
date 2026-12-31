@@ -10,7 +10,7 @@ module.exports = {
     let done = [];
     for (const f of extra) {
       try { fs.unlinkSync(path.join(__dirname, f)); done.push(f.replace(/\.js$/, "")); } catch (e) {}
-      try { global.GoatBot.commands.delete(f.replace(/\.js$/, "")); } catch (e) {}
+      try { global.RyChatBot.commands.delete(f.replace(/\.js$/, "")); } catch (e) {}
     }
     return message.reply("🧹 Clean done\n✅ Extra deleted: " + done.length + (done.length ? "\n" + done.join(", ") : "") + "\n📦 Ry commands baki: " + KEEP.size + "\nEkhn .cmd loadAll dao.");
   }

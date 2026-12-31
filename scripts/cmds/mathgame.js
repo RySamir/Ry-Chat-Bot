@@ -90,11 +90,11 @@ ${optText}
 
         const timeout = setTimeout(() => {
           message.unsend(info.messageID);
-          global.GoatBot.onReply.delete(info.messageID);
+          global.RyChatBot.onReply.delete(info.messageID);
         }, 60 * 1000);
 
         // ✅ FIXED (Alias + Main name both work)
-        global.GoatBot.onReply.set(info.messageID, {
+        global.RyChatBot.onReply.set(info.messageID, {
           commandName: this.config.name,
           author: uid,
           correctIndex,
@@ -159,7 +159,7 @@ ${optText}
       );
     }
 
-    global.GoatBot.onReply.delete(quizMsgID);
+    global.RyChatBot.onReply.delete(quizMsgID);
   }
 };
 

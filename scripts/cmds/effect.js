@@ -1,4 +1,4 @@
-// effect — Messenger effect tester (from tryeff.js, adapted for GoatBot).
+// effect — Messenger effect tester (from tryeff.js, adapted for RyChatBot).
 // Example command for Ry FCA, taken from Ry-Massenger-Bot-3
 // (scripts/cmds/effect.js). Copy it into your bot's scripts/cmds/ folder.
 // Sends only the effect message itself. If MQTT is not connected, nothing

@@ -2,7 +2,7 @@
   "commandBanned": {},
   "envGlobal": {
     "weatherApiKey": "",
-    "goatbotApikey": ""
+    "ryApikey": ""
   },
   "envCommands": {
     "daily": {

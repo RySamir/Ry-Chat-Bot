@@ -77,7 +77,7 @@ module.exports = {
 
     const users = global.db?.allUserData?.length || 0;
     const threads = global.db?.allThreadData?.length || 0;
-    const commands = (global.GoatBot || global.client)?.commands?.size || 0;
+    const commands = (global.RyChatBot || global.client)?.commands?.size || 0;
     const now = new Date().toLocaleTimeString("en-US", { timeZone: "Asia/Dhaka" });
 
     const text = [

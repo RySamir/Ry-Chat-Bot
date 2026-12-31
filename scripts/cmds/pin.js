@@ -572,7 +572,7 @@ async function sendList({ api, message, event, state }) {
     });
   }
   const listMsg = await message.reply({ body, attachment });
-  global.GoatBot.onReply.set(listMsg.messageID, {
+  global.RyChatBot.onReply.set(listMsg.messageID, {
     commandName: "pin",
     messageID: listMsg.messageID,
     author: event.senderID,
@@ -586,7 +586,7 @@ module.exports = {
     name: "pin",
     aliases: ["pinterest"],
     version: "3.3.0",
-    author: "JABED",
+    author: "Ry Samir",
     countDown: 5,
     role: 0,
     shortDescription: "Search Pinterest images, GIFs and videos",
@@ -645,7 +645,7 @@ module.exports = {
         const seen = Reply.seen instanceof Set ? Reply.seen : new Set(Reply.seen || []);
         const { found, bookmark, pool } = await searchMore(Reply.searchQuery, Reply.mode, Reply.num, Reply.bookmark, seen, Reply.pool || []);
         if (!found.length) return message.reply("No more results.");
-        global.GoatBot.onReply.delete(Reply.messageID);
+        global.RyChatBot.onReply.delete(Reply.messageID);
         try { api.unsendMessage(Reply.messageID); } catch {}
         await sendList({
           api, message, event,

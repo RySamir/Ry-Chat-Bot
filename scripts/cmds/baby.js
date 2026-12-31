@@ -83,7 +83,7 @@ function withNotice(data, text) {
 function sendReplyable(api, event, message) {
     const register = (info) => {
         if (info) {
-            global.GoatBot.onReply.set(info.messageID, {
+            global.RyChatBot.onReply.set(info.messageID, {
                 commandName: module.exports.config.name,
                 type: "reply",
                 messageID: info.messageID,

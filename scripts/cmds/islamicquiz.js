@@ -60,7 +60,7 @@ ${optionsText}
       return message.reply(msgText, (err, info) => {
         if (err) return;
 
-        global.GoatBot.onReply.set(info.messageID, {
+        global.RyChatBot.onReply.set(info.messageID, {
           commandName: this.config.name,
           messageID: info.messageID,
           author: senderID,
@@ -69,9 +69,9 @@ ${optionsText}
         });
 
         setTimeout(() => {
-          if (global.GoatBot.onReply.has(info.messageID)) {
+          if (global.RyChatBot.onReply.has(info.messageID)) {
             api.unsendMessage(info.messageID);
-            global.GoatBot.onReply.delete(info.messageID);
+            global.RyChatBot.onReply.delete(info.messageID);
           }
         }, 60000);
       });
@@ -131,7 +131,7 @@ ${optionsText}
         }, 10000);
       });
 
-      global.GoatBot.onReply.delete(Reply.messageID);
+      global.RyChatBot.onReply.delete(Reply.messageID);
 
     } catch (e) {
       return message.reply("❌ Processing Error.");

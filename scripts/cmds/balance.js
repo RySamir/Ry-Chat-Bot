@@ -424,7 +424,7 @@ async function createBalanceCard({
     ctx.fillStyle = "#ffffff";
 
     ctx.fillText(
-        "GOAT BANK BANGLADESH LIMITED ",
+        "RY BANK BANGLADESH LIMITED ",
         45,
         60
     );

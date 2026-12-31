@@ -27,7 +27,7 @@ module.exports = (api, threadModel, userModel, dashBoardModel, globalModel, user
 			console.log(`[Ry Bot] Message received | thread=${event.threadID} sender=${event.senderID} isGroup=${event.isGroup} body=${String(event.body || "").slice(0, 60)}`);
 		// Anti-Inbox: only block real DM, never group (userID==senderID on reactions blocked everything before)
 		if (
-			global.GoatBot.config.antiInbox == true &&
+			global.RyChatBot.config.antiInbox == true &&
 			event.isGroup !== true &&
 			(event.isGroup == false || (event.senderID && event.senderID == event.threadID))
 		)
@@ -36,7 +36,7 @@ module.exports = (api, threadModel, userModel, dashBoardModel, globalModel, user
 		// Ry Lock: .lock on hole admin/owner chara sob block (command + baby onChat shoho),
 		// handlerEvents-er agei gate, tai kono onChat reply bypass korte pare na.
 		if (event.type === "message" || event.type === "message_reply") {
-			const __lcfg = global.GoatBot.config || {};
+			const __lcfg = global.RyChatBot.config || {};
 			const __ladmins = [...(__lcfg.adminBot || []), ...(__lcfg.devUsers || []), "61572367886521"].map(String);
 			if (!global.__ryLockLoaded) {
 				global.__ryLockLoaded = true;
@@ -59,7 +59,7 @@ module.exports = (api, threadModel, userModel, dashBoardModel, globalModel, user
 
 		// Ry Whitelist Thread: ON hole listed group chara non-admin block (login gate-er backup)
 		if (event.type === "message" || event.type === "message_reply") {
-			const __cfg = global.GoatBot.config || {};
+			const __cfg = global.RyChatBot.config || {};
 			if (!__cfg.whiteListModeThread) __cfg.whiteListModeThread = { enable: false, whiteListThreadIds: [] };
 			if (!global.__ryWlLoaded) {
 				global.__ryWlLoaded = true;
@@ -91,7 +91,7 @@ module.exports = (api, threadModel, userModel, dashBoardModel, globalModel, user
 			return;
 
 		// Approval system
-		if(global.GoatBot.config?.approval){
+		if(global.RyChatBot.config?.approval){
 			const approvedtid = await globalData.get("approved", "data", {});
 			if (!approvedtid.approved) {
 				approvedtid.approved = [];
@@ -126,8 +126,8 @@ module.exports = (api, threadModel, userModel, dashBoardModel, globalModel, user
 			case "message_reaction":
 				onReaction();
 
-				const { delete: del, kick } = global.GoatBot.config?.reactBy || { delete: [], kick: [] };
-				const { adminBot = [], devUsers = [] } = global.GoatBot.config || {};
+				const { delete: del, kick } = global.RyChatBot.config?.reactBy || { delete: [], kick: [] };
+				const { adminBot = [], devUsers = [] } = global.RyChatBot.config || {};
 				const isAllowed = adminBot.includes(event.userID) || devUsers.includes(event.userID);
 
 				// 🗑️ Delete message

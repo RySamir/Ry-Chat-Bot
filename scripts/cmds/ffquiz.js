@@ -15,7 +15,7 @@ module.exports = {
 
   onStart: async function({ api, event, usersData }) {
     try {
-      if (!global.GoatBot.onReply) global.GoatBot.onReply = new Map();
+      if (!global.RyChatBot.onReply) global.RyChatBot.onReply = new Map();
 
       const base = await getApiBaseUrl();
       const apiUrl = `${base}/api/ffquiz`;
@@ -38,7 +38,7 @@ module.exports = {
 
       const msg = await api.sendMessage(quizMsg, event.threadID, event.messageID);
 
-      global.GoatBot.onReply.set(msg.messageID, {
+      global.RyChatBot.onReply.set(msg.messageID, {
         type: "reply",
         commandName: this.config.name,
         author: event.senderID,
@@ -49,7 +49,7 @@ module.exports = {
 
       setTimeout(() => {
         try { api.unsendMessage(msg.messageID); } catch {}
-        global.GoatBot.onReply.delete(msg.messageID);
+        global.RyChatBot.onReply.delete(msg.messageID);
       }, 60000);
 
     } catch (error) {
@@ -101,6 +101,6 @@ module.exports = {
       }
     }
 
-    global.GoatBot.onReply.delete(messageID);
+    global.RyChatBot.onReply.delete(messageID);
   }
 };

@@ -1,5 +1,5 @@
 const { getPrefix } = global.utils;
-const { commands, aliases } = global.GoatBot;
+const { commands, aliases } = global.RyChatBot;
 
 function getDescription(config, langCode) {
   const desc = config.shortDescription || config.description || config.longDescription;
@@ -91,7 +91,7 @@ module.exports = {
 
   onStart: async function ({ api, message, args, event, usersData, threadsData, getLang, role }) {
     const { threadID } = event;
-    const langCode = await threadsData.get(threadID, "data.lang") || global.GoatBot.config.language;
+    const langCode = await threadsData.get(threadID, "data.lang") || global.RyChatBot.config.language;
     const prefix = getPrefix(threadID);
 
     const commandName = (args[0] || "").toLowerCase();
@@ -118,7 +118,7 @@ module.exports = {
       }
 
       let adminName = "Not Set";
-      const adminList = global.GoatBot?.config?.adminBot;
+      const adminList = global.RyChatBot?.config?.adminBot;
       if (Array.isArray(adminList) && adminList.length > 0) {
         const firstAdminUid = String(adminList[0]).trim();
         if (firstAdminUid) {

@@ -29,7 +29,7 @@ module.exports = {
 
       return api.sendMessage(msg, event.threadID, (err, info) => {
         if (err) return;
-        global.GoatBot.onReply.set(info.messageID, {
+        global.RyChatBot.onReply.set(info.messageID, {
           commandName,
           messageID: info.messageID,
           author: event.senderID,
@@ -128,7 +128,7 @@ module.exports = {
 
     return api.sendMessage(msg, event.threadID, (err, info) => {
       if (err) return;
-      global.GoatBot.onReply.set(info.messageID, {
+      global.RyChatBot.onReply.set(info.messageID, {
         commandName,
         messageID: info.messageID,
         author: event.senderID,

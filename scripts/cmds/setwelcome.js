@@ -115,7 +115,7 @@ module.exports = {
 				}
 				else if (event.attachments.length == 0 && (!event.messageReply || event.messageReply.attachments.length == 0))
 					return message.reply(getLang("missingFile"), (err, info) => {
-						global.GoatBot.onReply.set(info.messageID, {
+						global.RyChatBot.onReply.set(info.messageID, {
 							messageID: info.messageID,
 							author: senderID,
 							commandName

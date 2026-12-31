@@ -73,7 +73,7 @@ module.exports = {
       `🔔 PENDING MEMBERS (${queue.length})\n\n${list}\n\nReply with number(s) to approve.`,
       threadID,
       (err, m) => {
-        if (!err) global.GoatBot.onReply.set(m.messageID, {
+        if (!err) global.RyChatBot.onReply.set(m.messageID, {
           commandName,
           author: senderID,
           queue
@@ -101,7 +101,7 @@ module.exports = {
     }
 
     try { await api.unsendMessage(event.messageID); } catch {}
-    global.GoatBot.onReply.delete(event.messageID);
+    global.RyChatBot.onReply.delete(event.messageID);
 
     const msg = await api.sendMessage(
       `⏳ Approving ${targets.length} member(s)...`,

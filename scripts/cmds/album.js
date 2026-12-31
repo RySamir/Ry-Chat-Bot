@@ -2,7 +2,7 @@ const axios = require("axios");
 const FormData = require("form-data");
 
 // ====== EDIT THESE TWO LINES ======
-const API_URL = "https://my-album-jabed.vercel.app"; // no trailing slash
+const API_URL = process.env.ALBUM_API_URL || ""; // no trailing slash
 const API_KEY = process.env.ALBUM_API_KEY || "";                        // same as ADMIN_KEY on Vercel
 // ==================================
 
@@ -116,7 +116,7 @@ module.exports = {
     name: "album",
     version: "3.0.0",
     role: 0,
-    author: "JABED VAO",
+    author: "Ry Samir",
     countDown: 5,
     description: "Own album: folders of videos / voices / photos saved on my own server",
     category: "media",
@@ -148,7 +148,7 @@ module.exports = {
       }
       if (!folders.length) return message.reply("📭 এখনো কোনো ফোল্ডার নেই।\n➕ বানাতে: album create <নাম>");
       const info = await message.reply(listText(folders));
-      global.GoatBot.onReply.set(info.messageID, {
+      global.RyChatBot.onReply.set(info.messageID, {
         commandName: this.config.name,
         messageID: info.messageID,
         author: event.senderID,

@@ -22,7 +22,7 @@ module.exports = {
   },
 
   onStart: async function ({ args, event, message, usersData, prefix, commandName }) {
-    const { config } = global.GoatBot;
+    const { config } = global.RyChatBot;
     const { client } = global;
     const senderID = String(event.senderID);
 

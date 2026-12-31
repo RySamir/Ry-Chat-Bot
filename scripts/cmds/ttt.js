@@ -31,7 +31,7 @@ module.exports = {
       if (!data.gameOn) return message.reply("❌ | No game in progress.");
       const attachment = await displayBoard(data);
       return message.reply({ body: "🎮 | Continued!\nReply with cell (1-9).", attachment }, (err, info) => {
-        global.GoatBot.onReply.set(info.messageID, {
+        global.RyChatBot.onReply.set(info.messageID, {
           commandName: this.config.name,
           messageID: info.messageID,
           author: senderID
@@ -51,7 +51,7 @@ module.exports = {
 
       const attachment = await displayBoard(newData);
       return message.reply({ body: `🎮 | Started! You have a chance to win now.\nReply with (1-9).`, attachment }, (err, info) => {
-        global.GoatBot.onReply.set(info.messageID, {
+        global.RyChatBot.onReply.set(info.messageID, {
           commandName: this.config.name,
           messageID: info.messageID,
           author: senderID
@@ -89,7 +89,7 @@ module.exports = {
     const attachment = await displayBoard(data);
     message.reply({ body: statusMsg, attachment }, (err, info) => {
       if (!isGameOver) {
-        global.GoatBot.onReply.set(info.messageID, {
+        global.RyChatBot.onReply.set(info.messageID, {
           commandName: this.config.name,
           messageID: info.messageID,
           author: senderID

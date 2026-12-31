@@ -8,8 +8,8 @@ const exec = (cmd, options) => new Promise((resolve, reject) => {
         });
 });
 const { log, loading, getText, colors, removeHomeDir } = global.utils;
-const { GoatBot } = global;
-const { configCommands } = GoatBot;
+const { RyChatBot } = global;
+const { configCommands } = RyChatBot;
 const regExpCheckPackage = /require(\s+|)\((\s+|)[`'"]([^`'"]+)[`'"](\s+|)\)/g;
 const packageAlready = [];
 const spinner = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
@@ -42,10 +42,10 @@ module.exports = async function (api, threadModel, userModel, dashBoardModel, gl
                 for (const data of aliasesData) {
                         const { aliases, commandName } = data;
                         for (const alias of aliases)
-                                if (GoatBot.aliases.has(alias))
+                                if (RyChatBot.aliases.has(alias))
                                         throw new Error(`❌ Alias "${alias}" already exists in command "${commandName}"`);
                                 else
-                                        GoatBot.aliases.set(alias, commandName);
+                                        RyChatBot.aliases.set(alias, commandName);
                 }
         }
 
@@ -149,8 +149,8 @@ module.exports = async function (api, threadModel, userModel, dashBoardModel, gl
                                         throw new Error(`⚠️ onStart of ${text} undefined`);
                                 if (typeof command.onStart !== "function")
                                         throw new Error(`⚠️ onStart of ${text} must be a function`);
-                                if (GoatBot[setMap].has(commandName))
-                                        throw new Error(`❌ ${text} "${commandName}" already exists with file "${removeHomeDir(GoatBot[setMap].get(commandName).location || "")}"`);
+                                if (RyChatBot[setMap].has(commandName))
+                                        throw new Error(`❌ ${text} "${commandName}" already exists with file "${removeHomeDir(RyChatBot[setMap].get(commandName).location || "")}"`);
 
                                 const { onFirstChat, onChat, onLoad, onEvent, onAnyEvent } = command;
                                 const { envGlobal, envConfig, aliases } = configCommand;
@@ -162,12 +162,12 @@ module.exports = async function (api, threadModel, userModel, dashBoardModel, gl
                                         for (const alias of aliases) {
                                                 if (aliases.filter(item => item == alias).length > 1)
                                                         throw new Error(`❌ alias "${alias}" duplicate in ${text} "${commandName}"`);
-                                                if (GoatBot.aliases.has(alias))
-                                                        throw new Error(`❌ alias "${alias}" already exists in ${text} "${GoatBot.aliases.get(alias)}"`);
+                                                if (RyChatBot.aliases.has(alias))
+                                                        throw new Error(`❌ alias "${alias}" already exists in ${text} "${RyChatBot.aliases.get(alias)}"`);
                                                 validAliases.push(alias);
                                         }
                                         for (const alias of validAliases)
-                                                GoatBot.aliases.set(alias, commandName);
+                                                RyChatBot.aliases.set(alias, commandName);
                                 }
 
                                 if (envGlobal) {
@@ -206,16 +206,16 @@ module.exports = async function (api, threadModel, userModel, dashBoardModel, gl
                                         await onLoad({ api, threadModel, userModel, dashBoardModel, globalModel, threadsData, usersData, dashBoardData, globalData });
                                 }
 
-                                if (onChat) GoatBot.onChat.push(commandName);
-                                if (onFirstChat) GoatBot.onFirstChat.push({ commandName, threadIDsChattedFirstTime: [] });
-                                if (onEvent) GoatBot.onEvent.push(commandName);
-                                if (onAnyEvent) GoatBot.onAnyEvent.push(commandName);
+                                if (onChat) RyChatBot.onChat.push(commandName);
+                                if (onFirstChat) RyChatBot.onFirstChat.push({ commandName, threadIDsChattedFirstTime: [] });
+                                if (onEvent) RyChatBot.onEvent.push(commandName);
+                                if (onAnyEvent) RyChatBot.onAnyEvent.push(commandName);
 
-                                GoatBot[setMap].set(commandName.toLowerCase(), command);
+                                RyChatBot[setMap].set(commandName.toLowerCase(), command);
                                 commandLoadSuccess++;
                                 commandSuccess.push(commandName);
 
-                                global.GoatBot[isCmd ? "commandFilesPath" : "eventCommandsFilesPath"].push({
+                                global.RyChatBot[isCmd ? "commandFilesPath" : "eventCommandsFilesPath"].push({
                                         filePath: path.normalize(pathCommand),
                                         commandName: [commandName, ...validAliases]
                                 });

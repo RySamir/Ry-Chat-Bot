@@ -36,7 +36,7 @@ module.exports = {
   },
 
   onStart: async function ({ args, message, event, getLang, prefix, commandName }) {
-    const { config } = global.GoatBot;
+    const { config } = global.RyChatBot;
     const { client } = global;
     const { mentions, type, messageReply } = event;
 

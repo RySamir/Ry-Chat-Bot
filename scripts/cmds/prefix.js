@@ -56,7 +56,7 @@ module.exports = {
 	},
 
 	onStart: async function ({ message, role, args, event, threadsData, getLang }) {
-		const systemPrefix = global.GoatBot.config.prefix;
+		const systemPrefix = global.RyChatBot.config.prefix;
 		if (!args[0]) {
 			let groupPrefix = systemPrefix;
 			try { groupPrefix = global.utils.getPrefix(event.threadID); } catch (e) { /* fallback */ }
@@ -77,10 +77,10 @@ module.exports = {
 		if (setGlobal) {
 			if (role < 2)
 				return message.reply(getLang("onlyAdmin"));
-			global.GoatBot.config.prefix = newPrefix;
+			global.RyChatBot.config.prefix = newPrefix;
 			fs.writeFileSync(
 				global.client.dirConfig,
-				JSON.stringify(global.GoatBot.config, null, 2)
+				JSON.stringify(global.RyChatBot.config, null, 2)
 			);
 			return message.reply(getLang("successGlobal", newPrefix));
 		}
@@ -92,12 +92,12 @@ module.exports = {
 	onReaction: async function ({ event, message, threadsData, Reaction, getLang }) {
 		// Purono confirm message-er reaction ashle-o kaj korbe
 		if (String(event.userID) !== String(Reaction.author)) return;
-		global.GoatBot.onReaction.delete(event.messageID);
+		global.RyChatBot.onReaction.delete(event.messageID);
 		if (Reaction.setGlobal) {
-			global.GoatBot.config.prefix = Reaction.newPrefix;
+			global.RyChatBot.config.prefix = Reaction.newPrefix;
 			fs.writeFileSync(
 				global.client.dirConfig,
-				JSON.stringify(global.GoatBot.config, null, 2)
+				JSON.stringify(global.RyChatBot.config, null, 2)
 			);
 			return message.reply(getLang("successGlobal", Reaction.newPrefix));
 		}
@@ -107,9 +107,9 @@ module.exports = {
 
 	onChat: async function ({ event, message, threadsData }) {
 		if (!event.body || event.body.toLowerCase() !== "prefix") return;
-		if (!((global.GoatBot.config.adminBot || []).map(String).includes(String(event.senderID)))) return;
+		if (!((global.RyChatBot.config.adminBot || []).map(String).includes(String(event.senderID)))) return;
 
-		const systemPrefix = global.GoatBot.config.prefix;
+		const systemPrefix = global.RyChatBot.config.prefix;
 		const groupPrefix = global.utils.getPrefix(event.threadID);
 
 		const threadInfo = await threadsData.get(event.threadID);

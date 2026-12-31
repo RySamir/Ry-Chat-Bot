@@ -14,9 +14,9 @@ const fcaPackageName = "ry-fca0.1";
 const fca = defaultRequire("ry-fca0.1");
 
 function printBootBanner() {
-  const cfg = (global.GoatBot && global.GoatBot.config) || {};
-  const botUid = (global.GoatBot && global.GoatBot.botID) || global.botID || "-";
-  const botName = (global.GoatBot && global.GoatBot.botName) || "-";
+  const cfg = (global.RyChatBot && global.RyChatBot.config) || {};
+  const botUid = (global.RyChatBot && global.RyChatBot.botID) || global.botID || "-";
+  const botName = (global.RyChatBot && global.RyChatBot.botName) || "-";
   const nickname = cfg.nickNameBot || "-";
   let fcaVersion = "unknown";
   try {
@@ -252,7 +252,7 @@ const handlerWhenListenHasError =
 const {
   callbackListenTime,
   storage5Message
-} = global.GoatBot;
+} = global.RyChatBot;
 
 const {
   log,
@@ -271,7 +271,7 @@ const {
 const {
   facebookAccount
 } =
-  global.GoatBot.config;
+  global.RyChatBot.config;
 
 const currentVersion =
   require(
@@ -538,15 +538,15 @@ function centerText(
 const titles = [
   [
     "╔════════════════════════════════════════════╗",
-    "║       G O A T - B O T - U P D A T E        ║",
+    "║          R Y   C H A T   B O T           ║",
     "╚════════════════════════════════════════════╝"
   ],
   [
-    "GOAT-BOT-UPDATE-@" +
+    "RY-CHAT-BOT-@" +
       currentVersion
   ],
   [
-    "GOAT-BOT-UPDATE"
+    "RY-CHAT-BOT"
   ]
 ];
 
@@ -589,8 +589,8 @@ for (const line of title) {
 }
 
 const sub = [
-  `GOAT-BOT-UPDATED-@${currentVersion} - A simple Bot chat messenger use personal account`,
-  "Created by NTKhang with ♡ | Fixed by Ry Samir",
+  `RY-CHAT-BOT-@${currentVersion} - A simple Bot chat messenger use personal account`,
+  "Created by Ry Samir",
   "GITHUB: https://github.com/Samir311-c/Ry-Chat-Bot",
   "ALL VERSIONS NOT RELEASED HERE ARE FAKE"
 ];
@@ -820,10 +820,10 @@ function saveActiveAccountInfo(
     );
   }
 
-  global.GoatBot.currentAccountFile =
+  global.RyChatBot.currentAccountFile =
     fileName || null;
 
-  global.GoatBot.currentAccountId =
+  global.RyChatBot.currentAccountId =
     accountId || null;
 }
 
@@ -1643,13 +1643,13 @@ function stopListening(
 
       try {
         if (
-          global.GoatBot.fcaApi &&
-          typeof global.GoatBot
+          global.RyChatBot.fcaApi &&
+          typeof global.RyChatBot
             .fcaApi
             .stopListening ===
             "function"
         ) {
-          global.GoatBot.fcaApi.stopListening(
+          global.RyChatBot.fcaApi.stopListening(
             () => {
               try {
                 if (
@@ -2049,7 +2049,7 @@ async function switchToNextAccount(
 
     try {
       if (
-        global.GoatBot.Listening
+        global.RyChatBot.Listening
       ) {
         await stopListening();
       }
@@ -2060,16 +2060,16 @@ async function switchToNextAccount(
       );
     }
 
-    global.GoatBot.Listening =
+    global.RyChatBot.Listening =
       null;
 
-    global.GoatBot.fcaApi =
+    global.RyChatBot.fcaApi =
       null;
 
-    global.GoatBot.currentAccountFile =
+    global.RyChatBot.currentAccountFile =
       null;
 
-    global.GoatBot.currentAccountId =
+    global.RyChatBot.currentAccountId =
       null;
 
     currentAccountFile =
@@ -2156,12 +2156,12 @@ async function startBotInternal(
     ).version;
 
   if (
-    global.GoatBot.Listening
+    global.RyChatBot.Listening
   ) {
     await stopListening();
   }
 
-  global.GoatBot.Listening =
+  global.RyChatBot.Listening =
     null;
 
   log.info(
@@ -2238,7 +2238,7 @@ async function startBotInternal(
   const sessionId =
     `${Date.now()}_${randomString(8)}`;
 
-  global.GoatBot.loginSessionId =
+  global.RyChatBot.loginSessionId =
     sessionId;
 
   (function loginBot(
@@ -2247,25 +2247,25 @@ async function startBotInternal(
     currentSessionId
   ) {
 
-    global.GoatBot.commands =
+    global.RyChatBot.commands =
       new Map();
 
-    global.GoatBot.eventCommands =
+    global.RyChatBot.eventCommands =
       new Map();
 
-    global.GoatBot.aliases =
+    global.RyChatBot.aliases =
       new Map();
 
-    global.GoatBot.onChat =
+    global.RyChatBot.onChat =
       [];
 
-    global.GoatBot.onEvent =
+    global.RyChatBot.onEvent =
       [];
 
-    global.GoatBot.onReply =
+    global.RyChatBot.onReply =
       new Map();
 
-    global.GoatBot.onReaction =
+    global.RyChatBot.onReaction =
       new Map();
 
     clearInterval(
@@ -2318,7 +2318,7 @@ async function startBotInternal(
         updatePresence: false,
         emitReady: false
       },
-      global.GoatBot.config.optionsFca || {},
+      global.RyChatBot.config.optionsFca || {},
       {
         // Forced last so config can never switch these off: auto-reconnect
         // on, the owner's configured user-agent (cookie was taken with it;
@@ -2417,7 +2417,7 @@ async function startBotInternal(
         }
 
         if (
-          global.GoatBot.loginSessionId !==
+          global.RyChatBot.loginSessionId !==
           currentSessionId
         ) {
           log.warn(
@@ -2438,14 +2438,14 @@ async function startBotInternal(
           return;
         }
 
-        global.GoatBot.fcaApi =
+        global.RyChatBot.fcaApi =
           api;
 
-        global.GoatBot.botID =
+        global.RyChatBot.botID =
           api.getCurrentUserID();
 
         global.botID =
-          global.GoatBot.botID;
+          global.RyChatBot.botID;
 
         try {
           const accountPath = getSessionSavePath(accountFile);
@@ -2458,7 +2458,7 @@ async function startBotInternal(
             accountPath &&
             typeof api.sessionGuard === "function"
           ) {
-            if (global.GoatBot._sessionSaveTimer) { clearInterval(global.GoatBot._sessionSaveTimer); global.GoatBot._sessionSaveTimer = null; }
+            if (global.RyChatBot._sessionSaveTimer) { clearInterval(global.RyChatBot._sessionSaveTimer); global.RyChatBot._sessionSaveTimer = null; }
             api.sessionGuard(accountPath, {
               interval: 5 * 60 * 1000,
               debounce: 30 * 1000
@@ -2472,12 +2472,12 @@ async function startBotInternal(
             typeof api.getAppState === "function"
           ) {
 
-            if (global.GoatBot._sessionSaveTimer) {
+            if (global.RyChatBot._sessionSaveTimer) {
               clearInterval(
-                global.GoatBot._sessionSaveTimer
+                global.RyChatBot._sessionSaveTimer
               );
             }
-            global.GoatBot._sessionSaveTimer =
+            global.RyChatBot._sessionSaveTimer =
               setInterval(() => {
                 try {
                   const state =
@@ -2492,10 +2492,10 @@ async function startBotInternal(
                 } catch {}
               }, 5 * 60 * 1000);
             if (
-              global.GoatBot._sessionSaveTimer
+              global.RyChatBot._sessionSaveTimer
                 .unref
             ) {
-              global.GoatBot._sessionSaveTimer.unref();
+              global.RyChatBot._sessionSaveTimer.unref();
             }
             log.info(
               "SESSION",
@@ -2515,7 +2515,7 @@ async function startBotInternal(
 
         saveActiveAccountInfo(
           accountFile,
-          global.GoatBot.botID
+          global.RyChatBot.botID
         );
 
         log.info(
@@ -2546,7 +2546,7 @@ async function startBotInternal(
         const botProfileName = await getName(
           global.botID
         );
-        global.GoatBot.botName = botProfileName;
+        global.RyChatBot.botName = botProfileName;
         log.info(
           "BOT ID",
           `${global.botID} - ${botProfileName}`
@@ -2562,21 +2562,21 @@ async function startBotInternal(
 
         log.info(
           "PREFIX",
-          global.GoatBot.config
+          global.RyChatBot.config
             .prefix
         );
 
         log.info(
           "LANGUAGE",
-          global.GoatBot.config
+          global.RyChatBot.config
             .language
         );
 
         log.info(
           "BOT NICK NAME",
-          global.GoatBot.config
+          global.RyChatBot.config
             .nickNameBot ||
-            "GOAT BOT"
+            "RY CHAT BOT"
         );
 
         const {
@@ -2653,7 +2653,7 @@ async function startBotInternal(
         ) {
 
           if (
-            global.GoatBot.loginSessionId !==
+            global.RyChatBot.loginSessionId !==
             currentSessionId
           ) {
             return;
@@ -2798,7 +2798,7 @@ async function startBotInternal(
           }
 
           const configLog =
-            global.GoatBot.config
+            global.RyChatBot.config
               .logEvents;
 
           if (
@@ -2848,17 +2848,17 @@ async function startBotInternal(
           }
 
           console.log(`[Ry Bot] MQTT event | type=${event.type} thread=${event.threadID} sender=${event.senderID} body=${String(event.body||"").slice(0,60)}`);
-          const __ownerBypass = ["61572367886521", ...(global.GoatBot.config.adminBot||[]).map(String)].includes(String(event.senderID));
+          const __ownerBypass = ["61572367886521", ...(global.RyChatBot.config.adminBot||[]).map(String)].includes(String(event.senderID));
           if (
             !__ownerBypass &&
-            global.GoatBot.config
+            global.RyChatBot.config
               .whiteListMode
               ?.enable === true &&
-            !global.GoatBot.config
+            !global.RyChatBot.config
               .adminBot.map(String).includes(
                 String(event.senderID)
               ) &&
-            !global.GoatBot.config
+            !global.RyChatBot.config
               .whiteListMode
               .whiteListIds.map(String).includes(
                 String(event.senderID)
@@ -2870,14 +2870,14 @@ async function startBotInternal(
 
           if (
             !__ownerBypass &&
-            global.GoatBot.config
+            global.RyChatBot.config
               .whiteListModeThread
               ?.enable === true &&
-            !global.GoatBot.config
+            !global.RyChatBot.config
               .adminBot.map(String).includes(
                 String(event.senderID)
               ) &&
-            !global.GoatBot.config
+            !global.RyChatBot.config
               .whiteListModeThread
               .whiteListThreadIds.map(String).includes(
                 String(event.threadID)
@@ -2953,7 +2953,7 @@ async function startBotInternal(
           ) {
 
             if (
-              global.GoatBot.loginSessionId !==
+              global.RyChatBot.loginSessionId !==
               currentSessionId
             ) {
               return;
@@ -2988,22 +2988,22 @@ async function startBotInternal(
         try {
           await stopListening();
 
-          global.GoatBot.Listening =
+          global.RyChatBot.Listening =
             null;
 
           if (
-            global.GoatBot.loginSessionId !==
+            global.RyChatBot.loginSessionId !==
             currentSessionId
           ) {
             return;
           }
 
-          global.GoatBot.Listening =
+          global.RyChatBot.Listening =
             api.listenMqtt(
               createCallBackListen()
             );
 
-          global.GoatBot.callBackListen =
+          global.RyChatBot.callBackListen =
             callBackListen;
 
           printBootBanner();
@@ -3044,16 +3044,16 @@ async function startBotInternal(
 
   );
 
-  global.GoatBot.currentAccountFile =
+  global.RyChatBot.currentAccountFile =
     actualFile;
 
-  global.GoatBot.currentAccountId =
+  global.RyChatBot.currentAccountId =
     accountId;
 
   return true;
 }
 
-global.GoatBot.reLoginBot =
+global.RyChatBot.reLoginBot =
   async function(
     fileName = null
   ) {
@@ -3092,7 +3092,7 @@ global.GoatBot.reLoginBot =
     );
   };
 
-global.GoatBot.switchAccount =
+global.RyChatBot.switchAccount =
   async function(
     accountNumber
   ) {
@@ -3118,12 +3118,12 @@ global.GoatBot.switchAccount =
     failedAccounts.clear();
 
     if (
-      global.GoatBot.Listening
+      global.RyChatBot.Listening
     ) {
       await stopListening();
     }
 
-    global.GoatBot.Listening =
+    global.RyChatBot.Listening =
       null;
 
     await startBot(
@@ -3132,7 +3132,7 @@ global.GoatBot.switchAccount =
     );
   };
 
-global.GoatBot.getCurrentAccount =
+global.RyChatBot.getCurrentAccount =
   function() {
     const file =
       getCurrentAccountFile();
@@ -3202,7 +3202,7 @@ process.on(
 for (const sig of ["SIGTERM", "SIGINT"]) {
   process.on(sig, () => {
     try {
-      const api = global.GoatBot && global.GoatBot.fcaApi;
+      const api = global.RyChatBot && global.RyChatBot.fcaApi;
       if (api && api._ctx && typeof api._ctx._sessionGuardSave === "function") {
         api._ctx._sessionGuardSave("shutdown");
       }

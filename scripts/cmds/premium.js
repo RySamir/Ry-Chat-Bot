@@ -41,7 +41,7 @@ module.exports = {
     const now = Date.now();
 
     if (sub === "user" && sub2 === "list") {
-      const { config } = global.GoatBot;
+      const { config } = global.RyChatBot;
       const premiumIDs = config.premiumUsers || [];
       const activeList = [];
 
@@ -75,7 +75,7 @@ module.exports = {
         },
         (err, info) => {
           if (fs.existsSync(listImgPath)) fs.unlinkSync(listImgPath);
-          global.GoatBot.onReply.set(info.messageID, {
+          global.RyChatBot.onReply.set(info.messageID, {
             commandName: this.config.name,
             author: senderID
           });
@@ -128,7 +128,7 @@ module.exports = {
       );
     }
 
-    const { config } = global.GoatBot;
+    const { config } = global.RyChatBot;
     const { client } = global;
 
     const currentExpire = userData.data?.premiumExpireTime || 0;

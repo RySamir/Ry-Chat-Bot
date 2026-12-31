@@ -36,7 +36,7 @@ module.exports = async (api) => {
                 await require("./connectDB.js")();
 
         const { utils, utils: { drive } } = global;
-        const { config } = global.GoatBot;
+        const { config } = global.RyChatBot;
         const { expireVerifyCode } = config.dashBoard;
         const { gmailAccount, gRecaptcha } = config.credentials;
 
@@ -57,7 +57,7 @@ module.exports = async (api) => {
                 if (clientId && clientSecret && refreshToken) accessToken = await OAuth2_client.getAccessToken();
         }
         catch (err) {
-                utils.log.warn("DASHBOARD", getText("Goat", "googleApiRefreshTokenExpired"));
+                utils.log.warn("DASHBOARD", getText("RyChatBot", "googleApiRefreshTokenExpired"));
         }
 
         const transporter = nodemailer.createTransport({
@@ -196,7 +196,7 @@ module.exports = async (api) => {
         app.get(["/health", "/ping", "/alive"], (req, res) => {
                 res.status(200).json({
                         status: "ok",
-                        bot: global.GoatBot?.config?.nameBot || "X69X BOT V3",
+                        bot: global.RyChatBot?.config?.nameBot || "X69X BOT V3",
                         uptime: Math.floor(process.uptime()),
                         timestamp: new Date().toISOString()
                 });
@@ -225,11 +225,11 @@ module.exports = async (api) => {
                 const totalUser = (await usersData.getAll()).length;
                 const uptime = utils.convertTime(process.uptime() * 1000);
 
-                const cfg = global.GoatBot?.config || {};
-                const commandsCount = global.GoatBot?.commands?.size || 0;
-                const eventsCount = global.GoatBot?.eventCommands?.size || 0;
-                const isConnected = !!global.GoatBot?.fcaApi;
-                const botID = global.GoatBot?.botID || null;
+                const cfg = global.RyChatBot?.config || {};
+                const commandsCount = global.RyChatBot?.commands?.size || 0;
+                const eventsCount = global.RyChatBot?.eventCommands?.size || 0;
+                const isConnected = !!global.RyChatBot?.fcaApi;
+                const botID = global.RyChatBot?.botID || null;
 
                 const dbType = (() => {
                         try {
@@ -280,7 +280,7 @@ module.exports = async (api) => {
 
         // Change fbstate
         app.post("/changefbstate", isAuthenticated, isVeryfiUserIDFacebook, (req, res) => {
-                if (!global.GoatBot.config.adminBot.includes(req.user.facebookUserID))
+                if (!global.RyChatBot.config.adminBot.includes(req.user.facebookUserID))
                         return res.send({
                                 status: "error",
                                 message: getText("app", "notPermissionChangeFbstate")

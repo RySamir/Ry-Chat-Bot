@@ -60,7 +60,7 @@ module.exports = {
         return message.reply("❌ | Minimum message count must be greater than 0.");
       }
       message.reply(getLang("confirm", minMsg), (err, info) => {
-        global.GoatBot.onReaction.set(info.messageID, {
+        global.RyChatBot.onReaction.set(info.messageID, {
           author: senderID,
           messageID: info.messageID,
           minimum: minMsg,

@@ -1,7 +1,7 @@
 const { graphQlQueryToJson } = require("graphql-query-to-json");
 const ora = require("ora");
 const { log, getText } = global.utils;
-const { config } = global.GoatBot;
+const { config } = global.RyChatBot;
 const databaseType = config.database.type;
 
 function fakeGraphql(query, data, obj = {}) {

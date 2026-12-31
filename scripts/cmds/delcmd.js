@@ -26,8 +26,8 @@ module.exports = {
         if (fs.existsSync(file)) { fs.unlinkSync(file); done.push(n); }
         else fail.push(n + " (not found)");
         try {
-          global.GoatBot.commands.delete(n);
-          for (const [alias, cmd] of global.GoatBot.aliases) if (cmd === n) global.GoatBot.aliases.delete(alias);
+          global.RyChatBot.commands.delete(n);
+          for (const [alias, cmd] of global.RyChatBot.aliases) if (cmd === n) global.RyChatBot.aliases.delete(alias);
         } catch (e) {}
       } catch (e) { fail.push(n); }
     }

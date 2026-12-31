@@ -28,8 +28,8 @@ module.exports = {
 
     const input = event.body.trim();
     const { threadID, messageID } = event;
-    const prefix = global.GoatBot?.config?.prefix || "/";
-    const botNickname = global.GoatBot?.config?.nickNameBot || "GOAT BOT";
+    const prefix = global.RyChatBot?.config?.prefix || "/";
+    const botNickname = global.RyChatBot?.config?.nickNameBot || "RY CHAT BOT";
     let done = 0;
 
     const dateTime = moment()
@@ -95,7 +95,7 @@ module.exports = {
       }
 
       api.sendMessage(
-`╭─✨ SYSTEM GOAT ✨─╮
+`╭─✨ SYSTEM RY ✨─╮
 │ 🤖 Bot : Activated
 │ 🔗 Prefix : ${prefix}
 │ ⏰ Date/Time : ${dateTime}
@@ -142,7 +142,7 @@ module.exports = {
         getLang("list", groups.length, text),
         threadID,
         (err, info) => {
-          global.GoatBot.onReply.set(info.messageID, {
+          global.RyChatBot.onReply.set(info.messageID, {
             commandName,
             author: senderID,
             queue: groups

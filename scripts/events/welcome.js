@@ -818,7 +818,7 @@ module.exports = {
 
         const hours = getTime("HH");
         const { threadID } = event;
-        const { nickNameBot } = global.GoatBot.config;
+        const { nickNameBot } = global.RyChatBot.config;
         const prefix = global.utils.getPrefix(threadID);
         const dataAddedParticipants = event.logMessageData.addedParticipants;
         const botID = api.getCurrentUserID();

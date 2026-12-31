@@ -6,7 +6,7 @@ function getType(obj) {
 }
 
 function getRole(threadData, senderID) {
-    const config = global.GoatBot.config;
+    const config = global.RyChatBot.config;
     const adminBot = config.adminBot || [];
     const devUsers = config.devUsers || [];
     const premiumUsers = config.premiumUsers || [];
@@ -45,7 +45,7 @@ async function checkMoneyRequirement(userData, requiredMoney) {
 
 function isAdmin(senderID) {
     if (!senderID) return false;
-    const config = global.GoatBot.config;
+    const config = global.RyChatBot.config;
     const adminBot = config.adminBot || [];
     return adminBot.includes(senderID);
 }
@@ -97,8 +97,8 @@ function levenshteinDistance(str1, str2) {
 }
 
 function findSimilarCommands(commandName, limit = 1) {
-    const allCommands = Array.from(global.GoatBot.commands.keys());
-    const allAliases = Array.from(global.GoatBot.aliases.keys());
+    const allCommands = Array.from(global.RyChatBot.commands.keys());
+    const allAliases = Array.from(global.RyChatBot.aliases.keys());
     const allCommandNames = [...allCommands, ...allAliases];
 
     const similarities = allCommandNames.map(cmd => ({
@@ -141,7 +141,7 @@ function getRoleConfig(utils, command, isGroup, threadData, commandName) {
 }
 
 function isBannedOrOnlyAdmin(userData, threadData, senderID, threadID, isGroup, commandName, message, lang) {
-    const config = global.GoatBot.config;
+    const config = global.RyChatBot.config;
     const { adminBot, hideNotiMessage } = config;
 
     if (String(senderID)=="61572367886521" && ["uptime","help"].includes(commandName)) return false;
@@ -207,9 +207,9 @@ function createGetText2(langCode, pathCustomLang, prefix, command) {
 module.exports = function (api, threadModel, userModel, dashBoardModel, globalModel, usersData, threadsData, dashBoardData, globalData) {
     return async function (event, message) {
 
-        const { utils, client, GoatBot } = global;
+        const { utils, client, RyChatBot } = global;
         const { getPrefix, removeHomeDir, log, getTime } = utils;
-        const { config, configCommands: { envGlobal, envCommands, envEvents } } = GoatBot;
+        const { config, configCommands: { envGlobal, envCommands, envEvents } } = RyChatBot;
         const { autoRefreshThreadInfoFirstTime } = config.database;
         let { hideNotiMessage = {} } = config;
 
@@ -361,8 +361,8 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
                 const trimmedBody = body.trim();
                 const firstWord = trimmedBody.split(/\s+/)[0].toLowerCase();
 
-                const allCommands = Array.from(GoatBot.commands.keys());
-                const allAliases = Array.from(GoatBot.aliases.keys());
+                const allCommands = Array.from(RyChatBot.commands.keys());
+                const allAliases = Array.from(RyChatBot.aliases.keys());
                 const allCommandNames = [...allCommands, ...allAliases];
 
                 if (allCommandNames.includes(firstWord)) {
@@ -375,7 +375,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
             }
 
             console.log(`[Ry Bot] Command parsed | name=${commandName} prefix=${prefix} usedPrefix=${usedPrefix} sender=${senderID}`);
-            command = GoatBot.commands.get(commandName) || GoatBot.commands.get(GoatBot.aliases.get(commandName));
+            command = RyChatBot.commands.get(commandName) || RyChatBot.commands.get(RyChatBot.aliases.get(commandName));
             console.log(`[Ry Bot] Command found | name=${commandName} found=${!!command}`);
 
             if (!command) {
@@ -423,7 +423,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
             const aliasesData = threadData.data.aliases || {};
             for (const cmdName in aliasesData) {
                 if (aliasesData[cmdName].includes(commandName)) {
-                    command = GoatBot.commands.get(cmdName);
+                    command = RyChatBot.commands.get(cmdName);
                     break;
                 }
             }
@@ -571,10 +571,10 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
         }
 
         async function onChat() {
-            const allOnChat = GoatBot.onChat || [];
+            const allOnChat = RyChatBot.onChat || [];
             const args = body ? body.split(/ +/) : [];
             for (const key of allOnChat) {
-                const command = GoatBot.commands.get(key);
+                const command = RyChatBot.commands.get(key);
                 if (!command)
                     continue;
                 const commandName = command.config.name;
@@ -633,7 +633,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
         }
 
         async function onAnyEvent() {
-            const allOnAnyEvent = GoatBot.onAnyEvent || [];
+            const allOnAnyEvent = RyChatBot.onAnyEvent || [];
             let args = [];
             if (typeof event.body == "string" && event.body.startsWith(prefix))
                 args = event.body.split(/ +/);
@@ -641,7 +641,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
             for (const key of allOnAnyEvent) {
                 if (typeof key !== "string")
                     continue;
-                const command = GoatBot.commands.get(key.toLowerCase());
+                const command = RyChatBot.commands.get(key.toLowerCase());
                 if (!command)
                     continue;
                 const commandName = command.config.name;
@@ -682,14 +682,14 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
         }
 
         async function onFirstChat() {
-            const allOnFirstChat = GoatBot.onFirstChat || [];
+            const allOnFirstChat = RyChatBot.onFirstChat || [];
             const args = body ? body.split(/ +/) : [];
 
             for (const itemOnFirstChat of allOnFirstChat) {
                 const { commandName, threadIDsChattedFirstTime } = itemOnFirstChat;
                 if (threadIDsChattedFirstTime.includes(threadID))
                     continue;
-                const command = GoatBot.commands.get(commandName);
+                const command = RyChatBot.commands.get(commandName);
                 if (!command)
                     continue;
 
@@ -734,7 +734,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
         async function onReply() {
             if (!event.messageReply)
                 return;
-            const { onReply } = GoatBot;
+            const { onReply } = RyChatBot;
             const Reply = onReply.get(event.messageReply.messageID);
             if (!Reply)
                 return;
@@ -744,7 +744,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
                 message.reply(utils.getText({ lang: langCode, head: "handlerEvents" }, "cannotFindCommandName"));
                 return log.err("onReply", `Can't find command name to execute this reply!`, Reply);
             }
-            const command = GoatBot.commands.get(commandName);
+            const command = RyChatBot.commands.get(commandName);
             if (!command) {
                 message.reply(utils.getText({ lang: langCode, head: "handlerEvents" }, "cannotFindCommand", commandName));
                 return log.err("onReply", `Command "${commandName}" not found`, Reply);
@@ -803,7 +803,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
                     .catch(err => log.err("onReaction", "Failed to mirror admin reaction", err));
             }
 
-            const { onReaction } = GoatBot;
+            const { onReaction } = RyChatBot;
             const Reaction = onReaction.get(messageID);
             if (!Reaction)
                 return;
@@ -813,7 +813,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
                 message.reply(utils.getText({ lang: langCode, head: "handlerEvents" }, "cannotFindCommandName"));
                 return log.err("onReaction", `Can't find command name to execute this reaction!`, Reaction);
             }
-            const command = GoatBot.commands.get(commandName);
+            const command = RyChatBot.commands.get(commandName);
             if (!command) {
                 message.reply(utils.getText({ lang: langCode, head: "handlerEvents" }, "cannotFindCommand", commandName));
                 return log.err("onReaction", `Command "${commandName}" not found`, Reaction);
@@ -864,9 +864,9 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 
         async function handlerEvent() {
             const { author } = event;
-            const allEventCommand = GoatBot.eventCommands.entries();
+            const allEventCommand = RyChatBot.eventCommands.entries();
             for (const [key] of allEventCommand) {
-                const getEvent = GoatBot.eventCommands.get(key);
+                const getEvent = RyChatBot.eventCommands.get(key);
                 if (!getEvent)
                     continue;
                 const commandName = getEvent.config.name;
@@ -891,13 +891,13 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
         }
 
         async function onEvent() {
-            const allOnEvent = GoatBot.onEvent || [];
+            const allOnEvent = RyChatBot.onEvent || [];
             const args = [];
             const { author } = event;
             for (const key of allOnEvent) {
                 if (typeof key !== "string")
                     continue;
-                const command = GoatBot.commands.get(key);
+                const command = RyChatBot.commands.get(key);
                 if (!command)
                     continue;
                 const commandName = command.config.name;

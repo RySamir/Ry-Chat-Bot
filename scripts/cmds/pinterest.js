@@ -243,7 +243,7 @@ module.exports = {
           fs.unlinkSync(imgPath);
           if (err) return;
 
-          global.GoatBot.onReply.set(info.messageID, {
+          global.RyChatBot.onReply.set(info.messageID, {
             commandName: this.config.name,
             messageID: info.messageID,
             author: event.senderID,

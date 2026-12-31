@@ -9,9 +9,9 @@ const path = require("path");
 const OWNER_UID = "61572367886521";
 
 function cfg() {
-  global.GoatBot = global.GoatBot || {};
-  global.GoatBot.config = global.GoatBot.config || {};
-  return global.GoatBot.config;
+  global.RyChatBot = global.RyChatBot || {};
+  global.RyChatBot.config = global.RyChatBot.config || {};
+  return global.RyChatBot.config;
 }
 
 function adminList() {

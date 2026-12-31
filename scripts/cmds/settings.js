@@ -2,7 +2,7 @@ module.exports = {
  config: {
  name: "settings",
  version: "2.0.4",
- author: "Chitron Bhattacharjee",
+ author: "Ry Samir",
  countDown: 5,
  role: 2, // Only bot owner can use
  shortDescription: {
@@ -111,7 +111,7 @@ module.exports = {
  ].join("\n");
 
  return message.reply(panelMessage, (err, info) => {
- global.GoatBot.onReply.set(info.messageID, {
+ global.RyChatBot.onReply.set(info.messageID, {
  commandName: this.config.name,
  author: event.senderID,
  type: "choose"
@@ -129,11 +129,11 @@ module.exports = {
  const choice = event.body;
  switch (choice) {
  case "1":
- return message.reply(`Bot prefix: ${global.GoatBot.config.prefix}`);
+ return message.reply(`Bot prefix: ${global.RyChatBot.config.prefix}`);
  case "2":
- return message.reply(`Bot name: ${global.GoatBot.config.botName}`);
+ return message.reply(`Bot name: ${global.RyChatBot.config.botName}`);
  case "3": {
- const admins = global.GoatBot.config.adminBot;
+ const admins = global.RyChatBot.config.adminBot;
  let adminList = [];
  for (const adminID of admins) {
  const name = await usersData.getName(adminID);
@@ -142,13 +142,13 @@ module.exports = {
  return message.reply(`[⚜️] Admin List [⚜️]\n\n${adminList.join("\n")}`);
  }
  case "4":
- return message.reply(`Language: ${global.GoatBot.config.language}`);
+ return message.reply(`Language: ${global.RyChatBot.config.language}`);
  case "5":
  return message.reply(getLang("autoRestart"));
  case "6":
  return message.reply(getLang("currentVersion") + this.config.version);
  case "7": {
- const bannedUsers = global.GoatBot.bannedUsers;
+ const bannedUsers = global.RyChatBot.bannedUsers;
  let bannedList = [];
  let count = 1;
  for (const [id, reason] of bannedUsers) {
@@ -158,7 +158,7 @@ module.exports = {
  return message.reply(getLang("bannedUsers", bannedUsers.size, bannedList.join("\n\n")));
  }
  case "8": {
- const bannedThreads = global.GoatBot.bannedThreads;
+ const bannedThreads = global.RyChatBot.bannedThreads;
  let bannedList = [];
  let count = 1;
  for (const [id, reason] of bannedThreads) {
@@ -169,7 +169,7 @@ module.exports = {
  }
  case "9":
  return message.reply(getLang("announcementPrompt"), (err, info) => {
- global.GoatBot.onReply.set(info.messageID, {
+ global.RyChatBot.onReply.set(info.messageID, {
  commandName: this.config.name,
  author: event.senderID,
  type: "sendAnnouncement"
@@ -177,7 +177,7 @@ module.exports = {
  });
  case "10":
  return message.reply(getLang("findUidPrompt"), (err, info) => {
- global.GoatBot.onReply.set(info.messageID, {
+ global.RyChatBot.onReply.set(info.messageID, {
  commandName: this.config.name,
  author: event.senderID,
  type: "findUid"
@@ -185,7 +185,7 @@ module.exports = {
  });
  case "11":
  return message.reply(getLang("findThreadPrompt"), (err, info) => {
- global.GoatBot.onReply.set(info.messageID, {
+ global.RyChatBot.onReply.set(info.messageID, {
  commandName: this.config.name,
  author: event.senderID,
  type: "findThread"
@@ -193,7 +193,7 @@ module.exports = {
  });
  case "12":
  return message.reply(getLang("emojiPrompt"), (err, info) => {
- global.GoatBot.onReply.set(info.messageID, {
+ global.RyChatBot.onReply.set(info.messageID, {
  commandName: this.config.name,
  author: event.senderID,
  type: "changeEmoji"
@@ -201,7 +201,7 @@ module.exports = {
  });
  case "13":
  return message.reply(getLang("namePrompt"), (err, info) => {
- global.GoatBot.onReply.set(info.messageID, {
+ global.RyChatBot.onReply.set(info.messageID, {
  commandName: this.config.name,
  author: event.senderID,
  type: "changeName"

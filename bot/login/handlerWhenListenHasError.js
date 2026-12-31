@@ -5,7 +5,7 @@ function filterAddress(address) {
 // this is handler will run when listen has error (api.listenMqtt)
 // such as when account is banned by facebook, password is changed, etc...
 module.exports = async function ({ api, threadModel, userModel, dashBoardModel, globalModel, threadsData, usersData, dashBoardData, globalData, error }) {
-        const { config, botID } = global.GoatBot;
+        const { config, botID } = global.RyChatBot;
         const { log } = global.utils;
         const configNotiWhenListenMqttError = config.notiWhenListenMqttError || {};
         // YOUR CODE HERE
@@ -24,7 +24,7 @@ module.exports = async function ({ api, threadModel, userModel, dashBoardModel, 
                         if (!ADMIN_ID_TELEGRAM)
                                 continue;
                         const MAX_LENGTH_TELEGRAM_MESSAGE = 4096; // 4096 is max length of message in telegram
-                        const message = `Has error when listen message in Goat Bot id: ${botID}:\n`;
+                        const message = `Has error when listen message in Ry Chat Bot id: ${botID}:\n`;
                         let messageError = `\`\`\`json\n${highlightCode}\n\`\`\``;
 
                         if (message.length + messageError.length > MAX_LENGTH_TELEGRAM_MESSAGE) {
@@ -47,7 +47,7 @@ module.exports = async function ({ api, threadModel, userModel, dashBoardModel, 
         /* ___ Example send a message to WEBHOOK DISCORD when bot has error ___ */
         if (configNotiWhenListenMqttError.discordHook?.enable == true) {
                 let highlightCode = error;
-                const content = `**Has error when listen message in Goat Bot id: ${botID}:**\n\`\`\`json\n{highlightCode}\n\`\`\``;
+                const content = `**Has error when listen message in Ry Chat Bot id: ${botID}:**\n\`\`\`json\n{highlightCode}\n\`\`\``;
                 const contentLength = content.replace("{highlightCode}").length;
                 if (typeof error == "object" && !error.stack)
                         highlightCode = JSON.stringify(error, null, 2);

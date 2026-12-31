@@ -394,7 +394,7 @@ exports.onStart = async ({ args, message, event, commandName }) => {
     
     fs.unlinkSync(imagePath);
 
-    global.GoatBot.onReply.set(reply.messageID, {
+    global.RyChatBot.onReply.set(reply.messageID, {
         commandName,
         au: event.senderID,
         solution: data.solution,
@@ -456,10 +456,10 @@ exports.onReply = async ({ message, event, Reply, usersData }) => {
                 attachment: fs.createReadStream(imagePath)
             });
             fs.unlinkSync(imagePath);
-            global.GoatBot.onReply.delete(event.messageID);
+            global.RyChatBot.onReply.delete(event.messageID);
         } catch (e) {
              message.reply(`🎉 You solved the maze! (Error crediting money: ${e.message})`);
-             global.GoatBot.onReply.delete(event.messageID);
+             global.RyChatBot.onReply.delete(event.messageID);
         }
         return;
     }
@@ -478,7 +478,7 @@ exports.onReply = async ({ message, event, Reply, usersData }) => {
         data.image.pipe(writeStream);
         await new Promise((resolve) => writeStream.on('finish', resolve));
 
-        global.GoatBot.onReply.delete(event.messageID);
+        global.RyChatBot.onReply.delete(event.messageID);
 
         const newReply = await message.reply({
             body: `✅ Correct path! Continue from your position.\n\n📍 Progress: ${fullCode.length}/${solution.length} moves\n🎯 Keep going to reach point B!`,
@@ -486,7 +486,7 @@ exports.onReply = async ({ message, event, Reply, usersData }) => {
         });
         fs.unlinkSync(imagePath);
         
-        global.GoatBot.onReply.set(newReply.messageID, Reply);
+        global.RyChatBot.onReply.set(newReply.messageID, Reply);
         return;
     }
     
@@ -506,7 +506,7 @@ exports.onReply = async ({ message, event, Reply, usersData }) => {
             attachment: fs.createReadStream(imagePath)
         });
         fs.unlinkSync(imagePath);
-        global.GoatBot.onReply.delete(event.messageID);
+        global.RyChatBot.onReply.delete(event.messageID);
     } else {
         // WRONG MOVE, ATTEMPTS REMAINING
         await message.reply(`❌ Wrong path or move! Try again from your last checkpoint.\n\n🔄 Attempts remaining: ${3 - Reply.attempts}`);

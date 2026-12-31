@@ -119,8 +119,8 @@ function hotPreload() {
 	};
 
 	async function reloadScript(rel) {
-		const GoatBot = global.GoatBot;
-		if (!GoatBot || !global.db || !GoatBot.commands)
+		const RyChatBot = global.RyChatBot;
+		if (!RyChatBot || !global.db || !RyChatBot.commands)
 			return { ok: false, notReady: true, error: "Bot is still starting up" };
 
 		const norm = String(rel).split("\\").join("/");
@@ -135,7 +135,7 @@ function hotPreload() {
 		const filesKey = isCmd ? "commandFilesPath" : "eventCommandsFilesPath";
 		const unloadKey = isCmd ? "commandUnload" : "commandEventUnload";
 		const typeEnv = isCmd ? "envCommands" : "envEvents";
-		const configCommands = GoatBot.configCommands || {};
+		const configCommands = RyChatBot.configCommands || {};
 		const fullPath = path.normalize(path.join(ROOT, norm));
 
 		if (file.endsWith("eg.js"))
@@ -145,7 +145,7 @@ function hotPreload() {
 		if (Array.isArray(configCommands[unloadKey]) && configCommands[unloadKey].includes(file))
 			return { ok: true, message: file + " is in the unload list, so it was saved but not loaded" };
 
-		const list = GoatBot[filesKey];
+		const list = RyChatBot[filesKey];
 		const oldEntry = list.find(x => path.normalize(x.filePath) === fullPath) || null;
 		const oldName = oldEntry ? oldEntry.commandName[0] : null;
 
@@ -174,7 +174,7 @@ function hotPreload() {
 		const name = cfg.name;
 		const lname = name.toLowerCase();
 		const sameFile = oldName && oldName.toLowerCase() === lname;
-		if (GoatBot[setMap].has(lname) && !sameFile)
+		if (RyChatBot[setMap].has(lname) && !sameFile)
 			return fail(text + ' "' + name + '" already exists in another file');
 
 		const validAliases = [];
@@ -183,7 +183,7 @@ function hotPreload() {
 			for (const alias of cfg.aliases) {
 				if (cfg.aliases.filter(x => x === alias).length > 1)
 					return fail('alias "' + alias + '" is duplicated');
-				const owner = GoatBot.aliases.get(alias);
+				const owner = RyChatBot.aliases.get(alias);
 				if (owner && owner !== oldName)
 					return fail('alias "' + alias + '" is already used by "' + owner + '"');
 				validAliases.push(alias);
@@ -206,7 +206,7 @@ function hotPreload() {
 			if (typeof command.onLoad !== "function") return fail('"onLoad" must be a function');
 			try {
 				await command.onLoad({
-					api: GoatBot.fcaApi,
+					api: RyChatBot.fcaApi,
 					threadModel: global.db.threadModel,
 					userModel: global.db.userModel,
 					dashBoardModel: global.db.dashBoardModel,
@@ -221,23 +221,23 @@ function hotPreload() {
 		}
 
 		if (oldEntry) {
-			GoatBot[setMap].delete(oldName.toLowerCase());
+			RyChatBot[setMap].delete(oldName.toLowerCase());
 			for (const a of oldEntry.commandName.slice(1))
-				if (GoatBot.aliases.get(a) === oldName) GoatBot.aliases.delete(a);
+				if (RyChatBot.aliases.get(a) === oldName) RyChatBot.aliases.delete(a);
 			for (const k of ["onChat", "onEvent", "onAnyEvent"])
-				if (Array.isArray(GoatBot[k])) removeAll(GoatBot[k], oldName);
-			GoatBot.onFirstChat = (GoatBot.onFirstChat || []).filter(i => i.commandName !== oldName);
+				if (Array.isArray(RyChatBot[k])) removeAll(RyChatBot[k], oldName);
+			RyChatBot.onFirstChat = (RyChatBot.onFirstChat || []).filter(i => i.commandName !== oldName);
 			const idx = list.indexOf(oldEntry);
 			if (idx !== -1) list.splice(idx, 1);
 		}
 
 		command.location = fullPath;
-		for (const alias of validAliases) GoatBot.aliases.set(alias, name);
-		if (command.onChat) GoatBot.onChat.push(name);
-		if (command.onFirstChat) GoatBot.onFirstChat.push({ commandName: name, threadIDsChattedFirstTime: [] });
-		if (command.onEvent) GoatBot.onEvent.push(name);
-		if (command.onAnyEvent) GoatBot.onAnyEvent.push(name);
-		GoatBot[setMap].set(lname, command);
+		for (const alias of validAliases) RyChatBot.aliases.set(alias, name);
+		if (command.onChat) RyChatBot.onChat.push(name);
+		if (command.onFirstChat) RyChatBot.onFirstChat.push({ commandName: name, threadIDsChattedFirstTime: [] });
+		if (command.onEvent) RyChatBot.onEvent.push(name);
+		if (command.onAnyEvent) RyChatBot.onAnyEvent.push(name);
+		RyChatBot[setMap].set(lname, command);
 		list.push({ filePath: fullPath, commandName: [name, ...validAliases] });
 		try {
 			if (global.temp && global.temp.contentScripts && global.temp.contentScripts[folder])
@@ -248,8 +248,8 @@ function hotPreload() {
 	}
 
 	function reloadJson(kind) {
-		const GoatBot = global.GoatBot;
-		if (!GoatBot || !GoatBot.config || !GoatBot.configCommands)
+		const RyChatBot = global.RyChatBot;
+		if (!RyChatBot || !RyChatBot.config || !RyChatBot.configCommands)
 			return { ok: false, notReady: true, error: "Bot is still starting up" };
 		const isMain = kind === "config";
 		const file = isMain ? "config.json" : "configCommands.json";
@@ -257,22 +257,22 @@ function hotPreload() {
 		if (isMain) {
 			if (parsed.whiteListMode && Array.isArray(parsed.whiteListMode.whiteListIds))
 				parsed.whiteListMode.whiteListIds = parsed.whiteListMode.whiteListIds.map(x => String(x));
-			replaceInPlace(GoatBot.config, parsed);
+			replaceInPlace(RyChatBot.config, parsed);
 			return { ok: true, message: "config.json reloaded instantly" };
 		}
-		replaceInPlace(GoatBot.configCommands, parsed);
-		GoatBot.envGlobal = GoatBot.configCommands.envGlobal;
-		GoatBot.envCommands = GoatBot.configCommands.envCommands;
-		GoatBot.envEvents = GoatBot.configCommands.envEvents;
-		if (global.client) global.client.commandBanned = GoatBot.configCommands.commandBanned;
+		replaceInPlace(RyChatBot.configCommands, parsed);
+		RyChatBot.envGlobal = RyChatBot.configCommands.envGlobal;
+		RyChatBot.envCommands = RyChatBot.configCommands.envCommands;
+		RyChatBot.envEvents = RyChatBot.configCommands.envEvents;
+		if (global.client) global.client.commandBanned = RyChatBot.configCommands.commandBanned;
 		return { ok: true, message: "configCommands.json reloaded instantly" };
 	}
 
 	const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 	async function switchAccount(n) {
-		const GoatBot = global.GoatBot;
-		if (!GoatBot || typeof GoatBot.switchAccount !== "function" || typeof GoatBot.getCurrentAccount !== "function")
+		const RyChatBot = global.RyChatBot;
+		if (!RyChatBot || typeof RyChatBot.switchAccount !== "function" || typeof RyChatBot.getCurrentAccount !== "function")
 			return { ok: false, notReady: true, error: "Bot is still starting up" };
 
 		const number = Number(n);
@@ -281,7 +281,7 @@ function hotPreload() {
 
 		const expected = number === 2 ? "account2.txt" : "account.txt";
 		try {
-			await GoatBot.switchAccount(number);
+			await RyChatBot.switchAccount(number);
 		}
 		catch (err) {
 			return { ok: false, error: err && err.message ? err.message : String(err) };
@@ -289,12 +289,12 @@ function hotPreload() {
 
 		const deadline = Date.now() + 90000;
 		while (Date.now() < deadline) {
-			const cur = GoatBot.getCurrentAccount();
-			if (cur && cur.file === expected && GoatBot.Listening)
+			const cur = RyChatBot.getCurrentAccount();
+			if (cur && cur.file === expected && RyChatBot.Listening)
 				return { ok: true, message: "Switched to account " + number + " (" + expected + ") without restarting", accountId: cur.accountId || null };
 			await sleep(1000);
 		}
-		const now = GoatBot.getCurrentAccount();
+		const now = RyChatBot.getCurrentAccount();
 		return { ok: false, error: "Login with " + expected + " did not finish - the bot is on " + (now && now.file ? now.file : "an unknown account") + ". Check the logs." };
 	}
 
@@ -345,7 +345,7 @@ const bot = {
 function startProject() {
 	bot.restartRequested = false;
 	const hotOk = writeHotAgent();
-	const args = hotOk ? ["-r", "./" + HOT_FILE, "Goat.js"] : ["Goat.js"];
+	const args = hotOk ? ["-r", "./" + HOT_FILE, "RyChatBot.js"] : ["RyChatBot.js"];
 	const child = spawn(process.execPath, args, {
 		cwd: __dirname,
 		env: { ...process.env, FORCE_COLOR: process.env.FORCE_COLOR || "3" },
@@ -358,7 +358,7 @@ function startProject() {
 	pipeLines(child.stderr, true);
 
 	child.on("error", err => {
-		pushLog("[WEB] Failed to start Goat.js: " + err.message, true);
+		pushLog("[WEB] Failed to start RyChatBot.js: " + err.message, true);
 	});
 
 	child.on("message", m => {
@@ -1170,7 +1170,7 @@ footer .small{opacity:.7}
         <div id="fileMsg" class="msg info"></div>
         <div class="note"><b>Auto-apply:</b> Ctrl+S saves and applies by itself.<br>
 &#9889; <b>Commands &amp; events</b> (scripts/cmds, scripts/events) and <b>config files</b> reload instantly, no restart.<br>
-&#128260; <b>Core files</b> (Goat.js, utils.js, bot/, func/, languages/...) and the active account cookie restart the bot automatically.<br>
+&#128260; <b>Core files</b> (RyChatBot.js, utils.js, bot/, func/, languages/...) and the active account cookie restart the bot automatically.<br>
 &#128737; JS/JSON are syntax-checked first; a command that fails to load is rolled back and the old one keeps running.</div>
       </div>
     </div>
@@ -1180,7 +1180,7 @@ footer .small{opacity:.7}
     <div class="credit">Created by <b class="grad">Ry Samir</b></div>
     <div class="links">
       <a href="https://github.com/Samir311-c" target="_blank" rel="noopener noreferrer">&#128025; GitHub: Samir311-c</a>
-      <a href="https://github.com/Samir311-c/Ry-Chat-Bot" target="_blank" rel="noopener noreferrer">&#128016; Bot repository: GOAT-BOT-UPDATED</a>
+      <a href="https://github.com/Samir311-c/Ry-Chat-Bot" target="_blank" rel="noopener noreferrer">&#128016; Bot repository: RY-CHAT-BOT</a>
     </div>
     <div class="small">Ry Chat Bot &middot; dashboard auto-refreshes every 3 seconds</div>
   </footer>
@@ -1454,7 +1454,7 @@ footer .small{opacity:.7}
   $("#dlBtn").onclick = function () {
     var blob = new Blob([rawLines.join("\n")], { type: "text/plain" });
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "goatbot-logs-" + Date.now() + ".txt"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = "ry-chat-bot-logs-" + Date.now() + ".txt"; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   };
 

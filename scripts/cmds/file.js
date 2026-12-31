@@ -5,7 +5,7 @@ module.exports = {
 	config: {
 		name: "file",
 		version: "4.0",
-		author: "xalmam",
+		author: "Ry Samir",
 		countDown: 2,
 		role: 0,
 		shortDescription: "Send bot script",
