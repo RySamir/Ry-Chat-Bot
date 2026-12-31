@@ -2,3 +2,6 @@ node_modules/
 account.txt
 appstate.json
 *.log
+account2.txt
+*.sqlite
+*.db

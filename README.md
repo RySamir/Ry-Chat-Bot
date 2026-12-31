@@ -2,8 +2,9 @@
 
 **Author: Ry Samir** · Version: `1.0.0`
 
-A lite Messenger bot built with [ry-fca0.1](https://www.npmjs.com/package/ry-fca0.1)
-from npm. Prefix: `.` (dot)
+Ry Chat Bot is Ry Samir's own Messenger bot fork, powered by
+[ry-fca0.1](https://www.npmjs.com/package/ry-fca0.1) from npm.
+Prefix: `.` (dot)
 
 > Unofficial project. Not affiliated with Meta, Facebook or Messenger.
 > Use a separate bot account, not your main account. No bot can promise
@@ -21,6 +22,7 @@ npm i
 2. Never commit `account.txt` to GitHub and never share it in chat.
    It is already listed in `.gitignore`.
 3. Set your owner/admin UID in `config.json`.
+4. Optional API keys go in hosting environment variables, never in code.
 
 ## Run
 
@@ -30,29 +32,17 @@ npm start
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `.help` | Show all commands |
-| `.ping` | Check bot response |
-| `.uptime` | Show bot uptime |
-| `.effect <name> <text>` | Send text with a Messenger effect |
-| `.effect list` | List all 13 effects |
-| `baby` / `bot` | Chat reply, no prefix needed |
-
+152 commands are in the keep/load list (`keepCommands.json`), including
+help, ping, uptime, effect, baby, slot, song, bet, shell, wl, avatar and
+ffinfo. Run `.help` in Messenger for the full category-wise list.
 Without the prefix, commands work for admin/owner only.
-Baby/bot chat answers everyone.
+Baby/bot chat answers everyone with a plain reply.
 
 ## Effects (13)
 
 `love`, `gift_wrap`, `celebration`, `fire`, `halloween`, `nom_nom_dash`,
 `new_years`, `valentines_day`, `anti_valentines`, `avatar_love`,
 `avatar_anger`, `avatar_laugh`, `avatar_cry`
-
-## Test (mock, no login)
-
-```bash
-npm test
-```
 
 ## License
 

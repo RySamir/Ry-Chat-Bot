@@ -1,0 +1,6 @@
+// setadmin.js | Developer: Ry Samir
+module.exports = {
+  config: { name: "setadmin", aliases: ["addadmin", "deladmin"], version: "1.0.0", author: "Ry Samir", credits: "Ry Samir", role: 1, category: "admin", guide: { en: "{pn}" } },
+  onStart: async (ctx) => { const a=ctx.store.data.admins||(ctx.store.data.admins={});const id=String((ctx.event.mentions&&Object.keys(ctx.event.mentions)[0])||ctx.args[1]||"");if(ctx.args[0]==="list")return ctx.message.reply("🛡️ Runtime admin:\n"+(Object.keys(a).join("\n")||"nai"));if(!id)return ctx.message.reply("Use: ¢setadmin add/remove/list <uid>");if(ctx.args[0]==="remove")delete a[id];else a[id]=true;ctx.store.save();return ctx.message.reply("✅ Admin "+(ctx.args[0]==="remove"?"remove":"add")+": "+id); },
+  run: async (ctx) => { const a=ctx.store.data.admins||(ctx.store.data.admins={});const id=String((ctx.event.mentions&&Object.keys(ctx.event.mentions)[0])||ctx.args[1]||"");if(ctx.args[0]==="list")return ctx.message.reply("🛡️ Runtime admin:\n"+(Object.keys(a).join("\n")||"nai"));if(!id)return ctx.message.reply("Use: ¢setadmin add/remove/list <uid>");if(ctx.args[0]==="remove")delete a[id];else a[id]=true;ctx.store.save();return ctx.message.reply("✅ Admin "+(ctx.args[0]==="remove"?"remove":"add")+": "+id); }
+};
