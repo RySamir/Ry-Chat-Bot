@@ -303,6 +303,7 @@ let currentAccountId = null;
 
 let switchingAccount = false;
 let reloginTimer = null;
+let cookieWaitTimer = null;
 
 // Ry FCA v2.1.11 logout hardening.
 // Railway redeploy resets the container filesystem to the repo state, so a
@@ -328,8 +329,10 @@ function hasRequiredCookies(appState) {
     const item = appState.find(i => i && (i.key || i.name) === key);
     return item ? String(item.value || "") : "";
   };
-  const cUser = val("c_user"), xs = val("xs"), datr = val("datr");
-  return /^\d+$/.test(cUser) && xs !== "" && xs !== "deleted" && datr !== "";
+  const cUser = val("c_user"), xs = val("xs");
+  // datr is optional: many cookie exports (like other forks accept)
+  // only carry c_user + xs, and Facebook sets datr itself on login.
+  return /^\d+$/.test(cUser) && xs !== "" && xs !== "deleted" && xs !== "...";
 }
 
 // One plain log line the owner can screenshot: [RY LOGOUT] reason=...
@@ -597,7 +600,7 @@ for (const line of title) {
 const sub = [
   `RY-CHAT-BOT-@${currentVersion} - A simple Bot chat messenger use personal account`,
   "Created by Ry Samir",
-  "GITHUB: https://github.com/Samir311-c/Ry-Chat-Bot",
+  "GITHUB: https://github.com/RySamir/Ry-Chat-Bot",
   "ALL VERSIONS NOT RELEASED HERE ARE FAKE"
 ];
 
@@ -723,6 +726,26 @@ function getAccountPath(
   );
 }
 
+
+// Account.txt ships with "// ..." instruction lines. Users often paste
+// their real cookie UNDER those lines instead of deleting them, so
+// instruction/comment lines are ignored and only the cookie is read.
+// Netscape "#HttpOnly_" cookie lines are real cookies, kept as-is.
+function stripInstructionLines(content) {
+  return String(content || "")
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .filter(line => {
+      const t = line.trim();
+      if (!t) return false;
+      if (t.startsWith("//")) return false;
+      if (t.startsWith("#") && !/^#HttpOnly_/i.test(t)) return false;
+      return true;
+    })
+    .join("\n")
+    .trim();
+}
+
 const loggedAccountProblems = new Set();
 
 // Why a cookie file cannot be used, by name only — values never logged.
@@ -730,9 +753,10 @@ const loggedAccountProblems = new Set();
 function accountFileProblem(file) {
   try {
     if (!existsSync(file) || !statSync(file).isFile()) return "missing";
-    const content = readFileSync(file, "utf8").trim();
-    if (!content || content === "[]" || content === "{}") return "empty";
-    if (/put your own bot cookie|paste your own bot cookie/i.test(content) || content.startsWith("//")) return "placeholder";
+    const raw = readFileSync(file, "utf8").trim();
+    if (!raw || raw === "[]" || raw === "{}") return "empty";
+    const content = stripInstructionLines(raw);
+    if (!content || content === "[]" || content === "{}") return "placeholder";
     const parsed = detectAndParseAccount(content);
     if (!parsed) return "invalid";
     if (parsed.type === "appState") {
@@ -745,7 +769,7 @@ function accountFileProblem(file) {
     }
     if (parsed.type === "cookieString") {
       if (/(?:c_user|xs|datr)=\.\.\.(?:;|$)/.test(content)) return "placeholder";
-      return /(?:^|;\s*)c_user=\d+/.test(content) && /(?:^|;\s*)xs=[^;\s]+/.test(content) && /(?:^|;\s*)datr=[^;\s]+/.test(content) ? null : "invalid";
+      return /(?:^|[;\n])\s*c_user\s*=\s*\d+/.test(content) && /(?:^|[;\n])\s*xs\s*=\s*[^;\s]+/.test(content) ? null : "invalid";
     }
     return parsed.type === "token" || parsed.type === "netscape" ? null : "invalid";
   } catch {
@@ -772,13 +796,13 @@ function isUsableAccountFile(file) {
   // only — cookie values are never logged.
   try {
     if (!existsSync(file) || !statSync(file).isFile() || statSync(file).size === 0) return false;
-    const content = readFileSync(file, "utf8").trim();
+    const content = stripInstructionLines(readFileSync(file, "utf8"));
     if (!content) return false;
     const parsed = detectAndParseAccount(content);
     if (!parsed) return false;
     if (parsed.type === "appState") return hasRequiredCookies(parsed.data);
     if (parsed.type === "cookieString") {
-      return /(?:^|;\s*)c_user=\d+/.test(content) && /(?:^|;\s*)xs=[^;\s]+/.test(content) && /(?:^|;\s*)datr=[^;\s]+/.test(content);
+      return /(?:^|[;\n])\s*c_user\s*=\s*\d+/.test(content) && /(?:^|[;\n])\s*xs\s*=\s*[^;\s]+/.test(content);
     }
     return parsed.type === "token";
   } catch {
@@ -1064,7 +1088,9 @@ function cookieStringToAppState(
         pair
           .slice(idx + 1)
           .trim();
+      if (!/^[A-Za-z0-9_-]+$/.test(key)) return null;
       if (/^(expires|max-age|domain|path|secure|httponly|samesite)$/i.test(key)) return null;
+      if (value === "...") return null;
       if (value.length > 1 && value[0] === '"' && value[value.length - 1] === '"') value = value.slice(1, -1);
 
       if (!key || !value) {
@@ -1138,6 +1164,7 @@ function tryParseJSONAppState(
 function detectAndParseAccount(
   content
 ) {
+  content = stripInstructionLines(content).replace(/^cookie:\s*/i, "");
   if (!content) {
     return null;
   }
@@ -1176,8 +1203,8 @@ function detectAndParseAccount(
   }
 
   if (
-    /(?:^|[;\n])\s*c_user=\d+/.test(content) &&
-    content.includes("=")
+    /(?:^|[;\n])\s*c_user\s*=\s*\d+/.test(content) &&
+    /(?:^|[;\n])\s*xs\s*=\s*\S+/.test(content)
   ) {
     return {
       type: "cookieString",
@@ -1455,12 +1482,7 @@ async function getAppStateToLogin(
     const envState = getAppStateFromEnv();
     if (envState) return envState;
 
-    log.error(
-      "LOGIN",
-      "No account credentials found! Open Account.txt, delete the instruction lines and paste your own bot cookie/appState JSON there, then redeploy. Make your fork private first so nobody can see your cookie."
-    );
-
-    throw new Error("No account credentials found");
+    return null;
   }
 
   log.info(
@@ -1527,8 +1549,7 @@ async function getAppStateToLogin(
       ) {
         const required = [
           "c_user",
-          "xs",
-          "datr"
+          "xs"
         ];
 
         const valid =
@@ -1645,12 +1666,7 @@ async function getAppStateToLogin(
   const envState = getAppStateFromEnv();
   if (envState) return envState;
 
-  log.error(
-    "LOGIN",
-    "All login methods failed!"
-  );
-
-  throw new Error("No valid appState returned");
+  return null;
 }
 
 // Hosting-variable cookie fallback (survives redeploy, unlike account.txt
@@ -1673,7 +1689,7 @@ function getAppStateFromEnv() {
       log.info("SESSION", "Using cookie from hosting variable (ACCOUNT_COOKIE).");
       return state;
     }
-    log.warn("SESSION", raw.includes("\"...\"") || raw.includes("=...") ? "Hosting-variable cookie is a placeholder (values are \"...\") — paste your real cookie JSON in Account.txt instead." : "Hosting-variable cookie is missing c_user/xs/datr — ignoring it.");
+    log.warn("SESSION", raw.includes("\"...\"") || raw.includes("=...") ? "Hosting-variable cookie is a placeholder (values are \"...\") — paste your real cookie JSON in Account.txt instead." : "Hosting-variable cookie is missing c_user/xs — ignoring it.");
   } catch (e) {
     log.warn("SESSION", `Hosting-variable cookie parse failed: ${e.message}`);
   }
@@ -2245,9 +2261,18 @@ async function startBotInternal(
     !Array.isArray(appState) ||
     appState.length === 0
   ) {
-    throw new Error(
-      "No valid appState returned."
-    );
+    // No cookie yet is NOT a crash: stay alive (dashboard/web server
+    // keeps running), say exactly what to do in one line, and check
+    // Account.txt / account.txt / ACCOUNT_COOKIE again every 60s.
+    console.log("[RY LOGIN] Account.txt-te cookie nai. Account.txt khule nijer cookie paste kore redeploy dao.");
+    if (!cookieWaitTimer) {
+      cookieWaitTimer = setTimeout(() => {
+        cookieWaitTimer = null;
+        loggedAccountProblems.clear();
+        startBot(false, preferredFile).catch(() => {});
+      }, 60 * 1000);
+    }
+    return;
   }
 
   const accountId =
@@ -3273,15 +3298,26 @@ for (const sig of ["SIGTERM", "SIGINT"]) {
 
 startBot().catch(
   err => {
+    if (/no account credentials|no valid appstate/i.test(String(err && err.message || err))) {
+      console.log("[RY LOGIN] Account.txt-te cookie nai. Account.txt khule nijer cookie paste kore redeploy dao.");
+      if (!cookieWaitTimer) {
+        cookieWaitTimer = setTimeout(() => {
+          cookieWaitTimer = null;
+          loggedAccountProblems.clear();
+          startBot().catch(() => {});
+        }, 60 * 1000);
+      }
+      return;
+    }
     try {
       log.error(
-        "FATAL",
-        "Unhandled error in startBot:",
+        "SESSION",
+        "Login error (bot stays alive, will retry):",
         err
       );
     } catch {
       console.error(
-        "FATAL:",
+        "Login error (bot stays alive, will retry):",
         err
       );
     }
