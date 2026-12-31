@@ -785,7 +785,9 @@ function logAccountFileProblem(file, problem) {
   if (loggedAccountProblems.has(key)) return;
   loggedAccountProblems.add(key);
   if (problem === "empty" || problem === "placeholder") {
-    log.warn("LOGIN", `${name} is ${problem === "empty" ? "empty" : "a placeholder"} — open Account.txt, delete the instruction lines and paste your own bot cookie/appState JSON there, then redeploy. Trying the next cookie source...`);
+    let size = 0;
+    try { size = statSync(file).size; } catch {}
+    log.warn("LOGIN", `${name} is ${problem === "empty" ? "empty" : "a placeholder"} (${size} bytes, cookie nai) — open Account.txt, delete the instruction lines and paste your own bot cookie/appState JSON there, then redeploy. Trying the next cookie source...`);
   } else if (problem === "invalid") {
     log.warn("LOGIN", `${name} does not contain a valid cookie (needs c_user/xs/datr). Trying the next cookie source...`);
   }

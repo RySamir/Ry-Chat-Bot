@@ -965,6 +965,21 @@ app.listen(PORT, "0.0.0.0", () => {
 	webLog("Web service running on port: " + PORT);
 	if (!editorEnabled())
 		webLog("Dashboard is READ-ONLY. PANEL_PASSWORD in hosting Variables must be 8+ characters to enable the file editor.");
+	// Render free tier spins the service down after ~15 min without
+	// incoming traffic, which turns the bot off. Ping our own public
+	// /health every 10 minutes (Render sets RENDER_EXTERNAL_URL,
+	// Railway sets RAILWAY_PUBLIC_DOMAIN — no user setup needed).
+	// This reduces spin-downs but cannot guarantee 24/7 on free tier;
+	// an external uptime ping to /health is the stronger free option.
+	const selfUrl = process.env.RENDER_EXTERNAL_URL
+		|| (process.env.RAILWAY_PUBLIC_DOMAIN ? "https://" + process.env.RAILWAY_PUBLIC_DOMAIN : "");
+	if (selfUrl && typeof fetch === "function") {
+		const pingMs = Math.max(60000, Number(process.env.RY_KEEPALIVE_MS) || 10 * 60 * 1000);
+		const ping = () => fetch(selfUrl.replace(/\/$/, "") + "/health").catch(() => {});
+		setTimeout(ping, 30000).unref();
+		setInterval(ping, pingMs).unref();
+		webLog("[RY KEEPALIVE] Self ping on: /health every " + Math.round(pingMs / 60000) + " min (free tier spin-down kombe, 24/7 guarantee nai).");
+	}
 });
 
 /* =========================================================

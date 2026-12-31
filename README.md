@@ -75,6 +75,33 @@ Baby/bot chat answers everyone with a plain reply.
 `love`, `gift_wrap`, `celebration`, `fire`, `halloween`, `nom_nom_dash`,
 `new_years`, `valentines_day`, `anti_valentines`
 
+## Get new fixes in your fork
+
+GitHub forks do not update by themselves. Two ways:
+
+1. **Sync fork button:** open your fork on GitHub → **Sync fork** →
+   **Update branch**. Your `Account.txt` cookie stays.
+2. **Auto-sync:** open your fork → **Actions** tab → enable workflows
+   once. The included sync workflow then pulls new fixes from
+   `RySamir/Ry-Chat-Bot` every day and never overwrites your
+   `Account.txt` or `config.json`. You can also run it anytime from
+   Actions → "Sync upstream fixes" → **Run workflow**.
+
+After syncing, redeploy on Render/Railway to run the new code.
+
+## Free hosting note
+
+Render free tier spins the service down after about 15 minutes without
+traffic, so the bot can turn off by itself. The bot now pings its own
+`/health` every 10 minutes automatically (no setup). For stronger
+uptime, add a free external uptime monitor pinging
+`https://your-service.onrender.com/health` every 10 minutes.
+Free tier still cannot guarantee 24/7.
+
+If logs say `Account.txt is empty (1 bytes, cookie nai)`, the cookie
+was not saved in the file — paste the cookie in `Account.txt`, commit,
+then redeploy.
+
 ## License
 
 MIT
