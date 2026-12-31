@@ -14,7 +14,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1833266722.364874,
+        "expirationDate": 1833287856.778841,
         "hostOnly": false,
         "httpOnly": true,
         "name": "datr",
@@ -27,7 +27,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1806490223.329456,
+        "expirationDate": 1806504047.465409,
         "hostOnly": false,
         "httpOnly": true,
         "name": "fr",
@@ -36,11 +36,11 @@
         "secure": true,
         "session": false,
         "storeId": null,
-        "value": "1nJ8xNXdSo0WzaqDH.AWdvd5igXNHEKgeRopHXVZxDAAJtKnuNv3vSyRwvxyvbbdDv3Bs.BrKNOh..AAA.0.0.BrNjNw.AWcAcovVtUeKOjC6_LW8lhmf_7g"
+        "value": "1nJ8xNXdSo0WzaqDH.AWe0UI0MTa5ofGRWRxkcQqQY1BjEVIPJGuIC1-dv2KteijK9IsE.BrKNOh..AAA.0.0.BrNmlw.AWcRwRX4M8QMCok1a4QQ6rxg5-8"
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1803898225,
+        "expirationDate": 1803912053,
         "hostOnly": false,
         "httpOnly": false,
         "name": "vpd",
@@ -53,7 +53,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1830238063.558516,
+        "expirationDate": 1830263867.614686,
         "hostOnly": false,
         "httpOnly": true,
         "name": "xs",
@@ -62,11 +62,11 @@
         "secure": true,
         "session": false,
         "storeId": null,
-        "value": "13%3ABdg7xy5zveb4_g%3A2%3A1798702063%3A-1%3A-1"
+        "value": "21%3AT3_QcbZttMnMXA%3A2%3A1798727867%3A-1%3A-1"
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1830250225,
+        "expirationDate": 1830264053,
         "hostOnly": false,
         "httpOnly": false,
         "name": "fbl_st",
@@ -75,7 +75,7 @@
         "secure": true,
         "session": false,
         "storeId": null,
-        "value": "100628125%3BT%3A29978570"
+        "value": "101718390%3BT%3A29978800"
     },
     {
         "domain": ".facebook.com",
@@ -92,7 +92,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1830238063.55089,
+        "expirationDate": 1830263867.612582,
         "hostOnly": false,
         "httpOnly": false,
         "name": "c_user",
@@ -118,7 +118,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1833274223.330288,
+        "expirationDate": 1833288047.47034,
         "hostOnly": false,
         "httpOnly": true,
         "name": "pas",
@@ -144,7 +144,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1833262063.552497,
+        "expirationDate": 1833287867.614169,
         "hostOnly": false,
         "httpOnly": true,
         "name": "sb",
@@ -157,7 +157,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1806490225,
+        "expirationDate": 1806504053,
         "hostOnly": false,
         "httpOnly": false,
         "name": "wl_cbv",
@@ -166,6 +166,6 @@
         "secure": true,
         "session": false,
         "storeId": null,
-        "value": "v2%3Bclient_version%3A3412%3Btimestamp%3A1798714224"
+        "value": "v2%3Bclient_version%3A3412%3Btimestamp%3A1798728048"
     }
 ]
