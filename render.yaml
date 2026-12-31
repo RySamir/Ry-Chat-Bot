@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: ry-chat-bot
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ACCOUNT_COOKIE
+        sync: false
+      - key: PANEL_PASSWORD
+        sync: false

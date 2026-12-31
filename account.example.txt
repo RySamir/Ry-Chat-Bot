@@ -1,0 +1,5 @@
+// Put your own bot cookie/appState JSON here (local/private use only).
+// Example shape:
+// [{"key":"c_user","value":"..."},{"key":"xs","value":"..."},{"key":"datr","value":"..."}]
+// Never commit your real cookie to a public repo.
+// On Render/Railway use Environment Variable ACCOUNT_COOKIE instead.

@@ -286,6 +286,7 @@ const accountBaseDir =
 // account.txt and is read as a fallback so a misnamed file still works.
 const ACCOUNT_FILES = [
   "account.txt",
+  "Account.txt",
   "account.text",
   "account2.txt"
 ];
@@ -730,6 +731,7 @@ function accountFileProblem(file) {
     if (!existsSync(file) || !statSync(file).isFile()) return "missing";
     const content = readFileSync(file, "utf8").trim();
     if (!content || content === "[]" || content === "{}") return "empty";
+    if (content.includes("Put your own bot cookie") || content.startsWith("//")) return "placeholder";
     const parsed = detectAndParseAccount(content);
     if (!parsed) return "invalid";
     if (parsed.type === "appState") {
@@ -756,7 +758,7 @@ function logAccountFileProblem(file, problem) {
   if (loggedAccountProblems.has(key)) return;
   loggedAccountProblems.add(key);
   if (problem === "empty" || problem === "placeholder") {
-    log.warn("LOGIN", `${name} is ${problem === "empty" ? "empty" : "a placeholder (values are \"...\")"} — put the real cookie JSON in it. Trying the next cookie source...`);
+    log.warn("LOGIN", `${name} is ${problem === "empty" ? "empty" : "a placeholder"} — cookie is placeholder, set ACCOUNT_COOKIE in hosting Environment (Render/Railway) with your own cookie JSON, then redeploy. Trying the next cookie source...`);
   } else if (problem === "invalid") {
     log.warn("LOGIN", `${name} does not contain a valid cookie (needs c_user/xs/datr). Trying the next cookie source...`);
   }
@@ -1458,7 +1460,7 @@ async function getAppStateToLogin(
 
     log.error(
       "LOGIN",
-      "No account credentials found! Put the real cookie JSON in account.txt at the repo root (or set the ACCOUNT_COOKIE hosting variable), then redeploy."
+      "No account credentials found! Cookie is placeholder/missing — set ACCOUNT_COOKIE in hosting Environment (Render/Railway) with your own cookie JSON, then redeploy. Never commit a real cookie to a public repo."
     );
 
     throw new Error("No account credentials found");

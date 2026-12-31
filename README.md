@@ -12,6 +12,37 @@ Prefix: `.` (dot)
 > Use a separate bot account, not your main account. No bot can promise
 > no logout, no checkpoint and no ban.
 
+## Run your own bot
+
+Anyone can run this bot with their **own** bot account:
+
+1. **Fork** this repo on GitHub (top right **Fork** button).
+2. Deploy your fork on **Render** or **Railway** (or any Node.js hosting):
+   - Render: New → Blueprint → choose your fork. `render.yaml` asks for
+     `ACCOUNT_COOKIE` and `PANEL_PASSWORD` during setup.
+   - Railway: New Project → Deploy from GitHub repo → choose your fork.
+3. In your hosting **Environment / Variables** add:
+   - `ACCOUNT_COOKIE` = your own bot account cookie/appState JSON
+   - `PANEL_PASSWORD` = a password you choose (8+ characters)
+
+   Without `ACCOUNT_COOKIE` the bot cannot log in and the logs will say
+   the cookie is a placeholder / no account credentials found.
+4. Set your owner/admin UID in `config.json`.
+5. **Redeploy**, wait for `LOGIN SUCCESS` in the deploy logs, then
+   test `.help` in a Messenger group.
+
+### Why is there no `account.txt` in this repo?
+
+On purpose. `account.txt` holds a login cookie. If one cookie was
+included here, everyone who downloads the bot would log in to the
+**same** account, and anyone could take that account over. So each
+person uses their own cookie, only in their hosting variables.
+
+Running locally instead? Copy `account.example.txt` to `account.txt`,
+paste your own cookie JSON inside, and run `npm start`.
+`account.txt` is in `.gitignore`, so it will not be committed.
+Never commit or share your cookie.
+
 ## Install
 
 ```bash
