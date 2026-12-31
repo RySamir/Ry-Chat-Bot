@@ -1,8 +1,6 @@
 const { getPrefix } = global.utils;
 const { commands, aliases } = global.GoatBot;
 
-const MENU_VIDEO = "https://files.catbox.moe/w3rs7r.mp4";
-
 function getDescription(config, langCode) {
   const desc = config.shortDescription || config.description || config.longDescription;
 
@@ -165,13 +163,15 @@ module.exports = {
 ╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯
 💡 𝐓𝐢𝐩: ${prefix}help <command> 𝐝𝐢𝐲𝐞 𝐝𝐞𝐭𝐚𝐢𝐥𝐬 𝐝𝐞𝐤𝐡𝐨`;
 
-      try {
-        const video = await global.utils.getStreamFromURL(MENU_VIDEO);
-        return await message.reply({ body: helpMsg, attachment: video });
-      } catch (err) {
-        console.error("help video error:", err.message || err);
-        return message.reply(helpMsg);
-      }
+      // Avatar effect instead of video; plain text fallback if effect fails
+      return api.sendMessage(
+        { body: helpMsg, textEffect: "avatar_love" },
+        threadID,
+        (error) => {
+          if (error) message.reply(helpMsg);
+        },
+        event.messageID
+      );
     }
 
     if (!command) {
