@@ -7,7 +7,7 @@
 
 const { compact: compactLog } = require('./logger/log.js');
 process.on('unhandledRejection', error => console.log('[unhandledRejection]', compactLog(error)));
-process.on('uncaughtException', error => console.log('[uncaughtException]', compactLog(error)));
+process.on('uncaughtException', error => { console.log('[uncaughtException]', compactLog(error)); setTimeout(() => process.exit(2), 500); }); // clean restart via supervisor, never limp on broken
 
 const axios = require("axios");
 const fs = require("fs-extra");

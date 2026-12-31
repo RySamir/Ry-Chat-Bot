@@ -392,8 +392,21 @@ function startProject() {
 			setTimeout(startProject, 800);
 		}
 		else {
-			bot.state = "stopped";
-			pushLog("[WEB] Bot process stopped (code " + code + (signal ? ", signal " + signal : "") + ")", true);
+			// Unexpected crash must not leave the bot dead forever (looks
+			// like logout). Auto-restart with backoff, cap crash loops.
+			const now = Date.now();
+			bot._crashTimes = (bot._crashTimes || []).filter(t => now - t < 10 * 60 * 1000);
+			bot._crashTimes.push(now);
+			if (bot._crashTimes.length > 5) {
+				bot.state = "stopped";
+				pushLog("[WEB] Bot crashed 5+ times in 10m - auto-restart stopped, check logs (code " + code + ")", true);
+			} else {
+				bot.state = "restarting";
+				bot.restarts++;
+				const delay = Math.min(5000 * bot._crashTimes.length, 30000);
+				pushLog("[WEB] Bot process stopped (code " + code + (signal ? ", signal " + signal : "") + ") - auto-restart in " + Math.round(delay/1000) + "s", true);
+				setTimeout(startProject, delay);
+			}
 		}
 	});
 }
@@ -444,7 +457,7 @@ function restartBot() {
 for (const sig of ["SIGTERM", "SIGINT"]) {
 	process.on(sig, () => {
 		try { if (bot.child) bot.child.kill(sig); } catch (e) { }
-		setTimeout(() => process.exit(0), 300);
+		setTimeout(() => process.exit(0), 1500); // let child save session on SIGTERM
 	});
 }
 

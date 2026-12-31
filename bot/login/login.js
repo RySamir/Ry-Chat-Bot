@@ -191,7 +191,7 @@ if (
 ) {
 
   global.navigator.userAgent =
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36";
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 }
 
 if (
@@ -349,31 +349,25 @@ const AUTH_FAILURE_LIMIT = 3;
 // after repeated listen auth errors with no MQTT event in between,
 // or if no event arrives for 10 minutes after the first error.
 let listenAuthErrorStreak = 0;
+let listenAuthErrorFirstAt = 0;
 let lastMqttEventAt = 0;
-let listenAuthWatchTimer = null;
 function noteListenAuthError(accountFile, error, where) {
   const code = logoutReasonCode(error);
   if (code === "checkpoint" || code === "restricted")
     return scheduleRelogin(accountFile, error, where);
+  // Streak window: transient errors hours apart in a quiet group are
+  // not a dead session. Only 3 auth errors within 15 minutes count.
+  if (!listenAuthErrorFirstAt || Date.now() - listenAuthErrorFirstAt > 15 * 60 * 1000) {
+    listenAuthErrorStreak = 0;
+    listenAuthErrorFirstAt = Date.now();
+  }
   listenAuthErrorStreak++;
   const streak = listenAuthErrorStreak;
   if (streak >= AUTH_FAILURE_LIMIT) {
     listenAuthErrorStreak = 0;
     return scheduleRelogin(accountFile, error, where);
   }
-  console.log(`[RY SESSION] listen auth error ${streak}/${AUTH_FAILURE_LIMIT} where=${where} - keeping listener, FCA auto-reconnect first, no fresh login yet.`);
-  if (!listenAuthWatchTimer) {
-    const errAt = Date.now();
-    listenAuthWatchTimer = setTimeout(() => {
-      listenAuthWatchTimer = null;
-      if (lastMqttEventAt < errAt && listenAuthErrorStreak > 0) {
-        listenAuthErrorStreak = 0;
-        console.log("[RY SESSION] no MQTT event for 10m after listen auth error - relogin now.");
-        scheduleRelogin(accountFile, error, where + "-no-event-10m");
-      }
-    }, 10 * 60 * 1000);
-    if (listenAuthWatchTimer.unref) listenAuthWatchTimer.unref();
-  }
+  console.log(`[RY SESSION] listen auth error ${streak}/${AUTH_FAILURE_LIMIT} where=${where} - keeping listener, FCA auto-reconnect first, no fresh login. Quiet group / no event is NOT proof of logout.`);
   return true;
 }
 
@@ -2464,6 +2458,7 @@ async function startBotInternal(
             accountPath &&
             typeof api.sessionGuard === "function"
           ) {
+            if (global.GoatBot._sessionSaveTimer) { clearInterval(global.GoatBot._sessionSaveTimer); global.GoatBot._sessionSaveTimer = null; }
             api.sessionGuard(accountPath, {
               interval: 5 * 60 * 1000,
               debounce: 30 * 1000

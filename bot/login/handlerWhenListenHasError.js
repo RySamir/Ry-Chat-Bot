@@ -12,7 +12,7 @@ module.exports = async function ({ api, threadModel, userModel, dashBoardModel, 
 
         /* ___ Example send a message to TELEGRAM when bot has error ___ */
         if (configNotiWhenListenMqttError.telegram?.enable == true) {
-                const TELEBOT_TOKEN = configNotiWhenListenMqttError.telegram.botToken;
+                const TELEBOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
                 let highlightCode = error;
                 if (typeof error == "object" && !error.stack)
                         highlightCode = JSON.stringify(error, null, 2);

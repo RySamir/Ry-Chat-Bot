@@ -3,8 +3,8 @@ const handlerCheckDB = require("./handlerCheckData.js");
 
 module.exports = (api, threadModel, userModel, dashBoardModel, globalModel, usersData, threadsData, dashBoardData, globalData) => {
 	// Ry Anti-Ban: global send queue, porpor message-er majhe gap (spam burst off)
-	if (!global.__rySendQueueInstalled && typeof api.sendMessage === "function") {
-		global.__rySendQueueInstalled = true;
+	if (!api.__rySendQueueInstalled && typeof api.sendMessage === "function") {
+		api.__rySendQueueInstalled = true;
 		const __origSend = api.sendMessage.bind(api);
 		let __chain = Promise.resolve();
 		let __lastSend = 0;

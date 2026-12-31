@@ -19,7 +19,7 @@
     ]
   },
   "typingIndicator": {
-    "enable": true,
+    "enable": false,
     "duration": 900
   },
   "reactionMirror": {

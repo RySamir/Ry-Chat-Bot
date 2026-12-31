@@ -4,7 +4,8 @@ module.exports = async function ({ api, threadModel, userModel, dashBoardModel, 
 	// This is where you can add your custom code to the bot.
 	// The bot will run this code every time it starts up (after logging in and loading data from the database).
 
-	setInterval(async () => {
+	if (global.__ryDtsgRefreshTimer) clearInterval(global.__ryDtsgRefreshTimer);
+	global.__ryDtsgRefreshTimer = setInterval(async () => {
 		api.refreshFb_dtsg()
 			.then(() => {
 				log.succes("refreshFb_dtsg", getText("custom", "refreshedFb_dtsg"));
