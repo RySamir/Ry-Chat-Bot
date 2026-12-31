@@ -73,7 +73,7 @@ async function sendPrefixCard({ event, message, threadsData }) {
 module.exports = {
 	config: {
 		name: "prefix",
-		version: "4.3",
+		version: "4.4",
 		author: "Ry Samir",
 		countDown: 5,
 		role: 0,
@@ -143,8 +143,19 @@ module.exports = {
 	},
 
 	onChat: async function ({ event, message, threadsData }) {
-		if (!event.body || event.body.toLowerCase() !== "prefix") return;
-		if (!((global.RyChatBot.config.adminBot || []).map(String).includes(String(event.senderID)))) return;
+		if (!event.body) return;
+		const body = String(event.body).trim();
+		const systemPrefix = global.RyChatBot.config.prefix;
+		let groupPrefix = systemPrefix;
+		try { groupPrefix = global.utils.getPrefix(event.threadID); } catch (e) { /* fallback */ }
+		// Bare "." (system), bare group prefix (e.g. "!"), or "prefix"
+		if (body !== systemPrefix && body !== groupPrefix && body.toLowerCase() !== "prefix") return;
+		// Spam guard: ek thread-e 5s-e ekbar, baki silent
+		const now = Date.now();
+		const cool = global.__ryPrefixThreadCool || (global.__ryPrefixThreadCool = new Map());
+		if (now - (cool.get(event.threadID) || 0) < 5000) return;
+		cool.set(event.threadID, now);
+		if (cool.size > 500) cool.clear();
 		if (!claimPrefixReply(event)) return;
 		return sendPrefixCard({ event, message, threadsData });
 	}
