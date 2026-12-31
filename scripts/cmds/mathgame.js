@@ -67,11 +67,7 @@ module.exports = {
     await usersData.set(uid, { ...userData, mathHistory });
 
     try {
-      const cfg = await axios.get(
-        "https://raw.githubusercontent.com/Samir311-c/Ry-Chat-Bot/main/apis.json"
-      );
-
-      const baseUrl = cfg.data.math;
+      const baseUrl = await require("../../func/ryApiBase.js").getApiBaseUrl();
       const res = await axios.get(`${baseUrl}/api/game?level=${level}`);
 
       const { question, answer, options } = res.data;

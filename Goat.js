@@ -235,7 +235,10 @@ if (config.autoRestart) {
 	global.utils.transporter = transporter;
 
 	try {
-		const rawData = (await axios.get("https://raw.githubusercontent.com/Samir311-c/Ry-Chat-Bot/main/package.json")).data;
+		// Repo is private: unauthenticated raw fetch 404s. Only check when
+		// RY_VERSION_CHECK_URL is set to a reachable package.json URL.
+		if (!process.env.RY_VERSION_CHECK_URL) throw new Error("version check skipped (private repo)");
+		const rawData = (await axios.get(process.env.RY_VERSION_CHECK_URL)).data;
 		const { version } = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
 		const currentVersion = require("./package.json").version;
 		if (compareVersion(version, currentVersion) === 1)
@@ -247,7 +250,7 @@ if (config.autoRestart) {
 			colors.hex("#eb6a07", "node update")
 		));
 	} catch (e) {
-		utils.log.err("Goat", "Failed to check for new version", e);
+		utils.log.info("Goat", "Version check skipped:", e.message);
 	}
 
 	try {

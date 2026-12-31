@@ -2,7 +2,7 @@
  * Created by Ry Samir
  *repository: https://github.com/Samir311-c/Ry-Chat-Bot
  * Ry Chat Bot - Web Control Panel
- * Panel password: set in the PANEL_PASSWORD constant below.
+ * Panel password: set PANEL_PASSWORD (8+ chars) in hosting Variables.
  */
 
 const { spawn } = require("child_process");
@@ -513,7 +513,7 @@ function requireAuth(req, res, next) {
 function requireEditor(req, res, next) {
 	if (!editorEnabled())
 		return res.status(403).json({
-			error: "Read-only mode: PANEL_PASSWORD in index.js must be at least 8 characters to enable this.",
+			error: "Read-only mode: PANEL_PASSWORD in hosting Variables must be at least 8 characters to enable this.",
 			readOnly: true
 		});
 	next();
@@ -687,6 +687,7 @@ app.use((req, res, next) => {
 	next();
 });
 app.use(express.json({ limit: "5mb" }));
+app.use(require("./func/ryApiHub.js")); // Ry API hub for apis.json commands
 
 app.get("/uptime", (req, res) => res.json({ status: "ok", uptime: Math.round(process.uptime()) }));
 app.get("/health", (req, res) => res.json({ status: "ok", bot: bot.state }));
@@ -963,7 +964,7 @@ app.use((req, res) => res.status(404).json({ error: "Not found" }));
 app.listen(PORT, () => {
 	webLog("Web service running on port: " + PORT);
 	if (!editorEnabled())
-		webLog("Dashboard is READ-ONLY. PANEL_PASSWORD in index.js must be 8+ characters to enable the file editor.");
+		webLog("Dashboard is READ-ONLY. PANEL_PASSWORD in hosting Variables must be 8+ characters to enable the file editor.");
 });
 
 /* =========================================================
@@ -1110,7 +1111,7 @@ footer .small{opacity:.7}
   </header>
 
   <div id="roBanner" class="banner hidden">
-    &#128274; Read-only mode. The password in index.js (PANEL_PASSWORD) must be at least 8 characters to unlock the editor and restart button.
+    &#128274; Read-only mode. Set PANEL_PASSWORD (8+ characters) in hosting Variables to unlock the editor and restart button.
   </div>
 
   <div class="grid stats">

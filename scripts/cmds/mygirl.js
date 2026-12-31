@@ -2,47 +2,7 @@ const axios = require("axios");
 const fs = require("fs-extra");
 const path = require("path");
 
-const API_CONFIG_URL = "https://raw.githubusercontent.com/Samir311-c/Ry-Chat-Bot/main/apis.json";
-
-const apiKey = () => `${module.exports?.config?.[String.fromCharCode(...[68,80,81,77,74,87].map(v => v ^ 37))]}-canvas`;
-
-const FALLBACK = () => "";
-
-let apiBaseUrl = null;
-let apiConfigRequest = null;
-
-async function getApiBaseUrl() {
-  if (apiBaseUrl) return apiBaseUrl;
-
-  if (!apiConfigRequest) {
-    apiConfigRequest = axios
-      .get(API_CONFIG_URL, { timeout: 15000 })
-      .then(({ data }) => {
-        const key = apiKey();
-        const baseUrl = data?.[key];
-
-        if (typeof baseUrl !== "string" || !baseUrl.trim()) {
-          throw new Error(`Missing API key in apis.json: ${key}`);
-        }
-
-        apiBaseUrl = baseUrl.replace(/\/+$/, "");
-        return apiBaseUrl;
-      })
-      .catch((error) => {
-        const fallback = FALLBACK();
-        if (fallback && fallback.trim()) {
-          apiBaseUrl = fallback.replace(/\/+$/, "");
-          return apiBaseUrl;
-        }
-        throw error;
-      })
-      .finally(() => {
-        apiConfigRequest = null;
-      });
-  }
-
-  return apiConfigRequest;
-}
+const { getApiBaseUrl } = require("../../func/ryApiBase.js");
 
 const CAPTIONS = [
   "🫧 𝗜𝗻 𝗵𝗲𝗿 𝘀𝗺𝗶𝗹𝗲, 𝗜 𝗳𝗼𝘂𝗻𝗱 𝗺𝘆 𝗽𝗲𝗮𝗰𝗲.\n🌷 𝗜𝗻 𝗵𝗲𝗿 𝗵𝗲𝗮𝗿𝘁, 𝗜 𝗳𝗼𝘂𝗻𝗱 𝗺𝘆 𝗵𝗼𝗺𝗲.",
