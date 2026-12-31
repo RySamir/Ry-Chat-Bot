@@ -341,6 +341,41 @@ function logoutReasonCode(error) {
 // dead or switch accounts. Only repeated failures count as expired.
 let authFailureStreak = 0;
 const AUTH_FAILURE_LIMIT = 3;
+// Transient MQTT auth errors: after hours online, MQTT token/seq
+// expiry can surface one "Not logged in" while the cookie session is
+// still fine and the FCA auto-reconnects. Instantly doing a full
+// fresh login for that (the old path) is itself a checkpoint/logout
+// trigger and looked like "logout after ~5 hours". Only relogin
+// after repeated listen auth errors with no MQTT event in between,
+// or if no event arrives for 10 minutes after the first error.
+let listenAuthErrorStreak = 0;
+let lastMqttEventAt = 0;
+let listenAuthWatchTimer = null;
+function noteListenAuthError(accountFile, error, where) {
+  const code = logoutReasonCode(error);
+  if (code === "checkpoint" || code === "restricted")
+    return scheduleRelogin(accountFile, error, where);
+  listenAuthErrorStreak++;
+  const streak = listenAuthErrorStreak;
+  if (streak >= AUTH_FAILURE_LIMIT) {
+    listenAuthErrorStreak = 0;
+    return scheduleRelogin(accountFile, error, where);
+  }
+  console.log(`[RY SESSION] listen auth error ${streak}/${AUTH_FAILURE_LIMIT} where=${where} - keeping listener, FCA auto-reconnect first, no fresh login yet.`);
+  if (!listenAuthWatchTimer) {
+    const errAt = Date.now();
+    listenAuthWatchTimer = setTimeout(() => {
+      listenAuthWatchTimer = null;
+      if (lastMqttEventAt < errAt && listenAuthErrorStreak > 0) {
+        listenAuthErrorStreak = 0;
+        console.log("[RY SESSION] no MQTT event for 10m after listen auth error - relogin now.");
+        scheduleRelogin(accountFile, error, where + "-no-event-10m");
+      }
+    }, 10 * 60 * 1000);
+    if (listenAuthWatchTimer.unref) listenAuthWatchTimer.unref();
+  }
+  return true;
+}
 
 function logLogoutReason(error, where) {
   let code = logoutReasonCode(error);
@@ -2663,7 +2698,7 @@ async function startBotInternal(
                 accountFile &&
                 !loginWithEmail
               ) {
-                scheduleRelogin(accountFile, error, "listen-mqtt");
+                noteListenAuthError(accountFile, error, "listen-mqtt");
 
                 return;
               }
@@ -2703,7 +2738,7 @@ async function startBotInternal(
                 accountFile &&
                 !loginWithEmail
               ) {
-                scheduleRelogin(accountFile, error, "listen-not-logged-in");
+                noteListenAuthError(accountFile, error, "listen-not-logged-in");
 
                 return;
               }
@@ -2760,6 +2795,8 @@ async function startBotInternal(
           // reset the relogin backoff and auth-failure streak.
           reloginAttempts = 0;
           authFailureStreak = 0;
+          listenAuthErrorStreak = 0;
+          lastMqttEventAt = Date.now();
 
           if (!event) {
             return;

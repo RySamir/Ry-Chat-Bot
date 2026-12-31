@@ -55,10 +55,20 @@ module.exports = {
       try { fs.writeFileSync(client.dirConfig, JSON.stringify(config, null, 2)); }
       catch (e) { console.error("[Ry Bot] WL config save error:", e.message); }
       try {
-        if (globalData) await globalData.set("ryWhiteListThread", {
-          enable: !!config.whiteListModeThread.enable,
-          whiteListThreadIds: config.whiteListModeThread.whiteListThreadIds.map(String)
-        }, "data");
+        if (globalData) {
+          const __wlState = {
+            enable: !!config.whiteListModeThread.enable,
+            whiteListThreadIds: config.whiteListModeThread.whiteListThreadIds.map(String)
+          };
+          // globalData.set() never creates a missing key (KEY_NOT_FOUND),
+          // so the old save silently failed every time and WL reset to
+          // OFF on every restart. Create first, then update.
+          try { await globalData.create("ryWhiteListThread", { data: __wlState }); }
+          catch (e) { await globalData.set("ryWhiteListThread", __wlState, "data"); }
+          const __back = await globalData.get("ryWhiteListThread", "data", null);
+          console.log("[Ry Bot] WL thread saved | enable=" + (__back && __back.enable) +
+            " groups=" + ((__back && __back.whiteListThreadIds) || []).length);
+        }
         global.__ryWlLoaded = true;
       } catch (e) { console.error("[Ry Bot] WL db save error:", e.message); }
     };

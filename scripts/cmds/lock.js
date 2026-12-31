@@ -59,23 +59,35 @@ async function saveLock(locked, globalData, by) {
   applyLock(locked);
   persistConfig();
   try {
-    if (globalData) await globalData.set("ryLock", { locked: !!locked, by: String(by || ""), at: Date.now() }, "data");
+    if (globalData) {
+      const __lockState = { locked: !!locked, by: String(by || ""), at: Date.now() };
+      // globalData.set() never creates a missing key (KEY_NOT_FOUND),
+      // so the old save silently failed every time and lock reset to
+      // OFF on every restart. Create first, then update.
+      try { await globalData.create("ryLock", { data: __lockState }); }
+      catch (e) { await globalData.set("ryLock", __lockState, "data"); }
+      const __back = await globalData.get("ryLock", "data", null);
+      console.log("[Ry Lock] saved | locked=" + (__back && __back.locked));
+    }
   } catch (e) {
     console.error("[Ry Lock] globalData save fail:", e.message);
   }
 }
 
 async function readSavedLock(globalData) {
+  // globalData first: config.json resets to the repo copy on every
+  // redeploy (adminOnly.enable=false), and reading it first made a
+  // saved LOCK ON vanish after redeploy.
+  try {
+    if (globalData) {
+      const d = await globalData.get("ryLock", "data", null);
+      if (d && typeof d.locked === "boolean") return d.locked;
+    }
+  } catch (e) {}
   try {
     const disk = JSON.parse(fs.readFileSync(path.join(process.cwd(), "config.json"), "utf8"));
     if (disk.adminOnly && typeof disk.adminOnly.enable === "boolean")
       return disk.adminOnly.enable;
-  } catch (e) {}
-  try {
-    if (globalData) {
-      const d = await globalData.get("ryLock", "data", {});
-      if (d && typeof d.locked === "boolean") return d.locked;
-    }
   } catch (e) {}
   return false;
 }
