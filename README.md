@@ -20,16 +20,20 @@ npm i
 
 ## Setup
 
-1. Put your bot account cookie/appState JSON in `account.txt` at the
-   repo root. The bot reads, in order: the `ACCOUNT_COOKIE` hosting
-   variable, then `account.txt`, `account.text`, `account2.txt`.
-2. **This repo must stay private.** A cookie in GitHub stays in the
-   commit history even if you delete the file later. If the repo ever
-   becomes public or the cookie is exposed, log in again to get a
-   fresh cookie and replace it. Never share the cookie in chat.
+1. Put your bot account cookie/appState JSON **only** in your hosting
+   variables (Railway: **Variables → New Variable**, name
+   `ACCOUNT_COOKIE`). The bot reads `ACCOUNT_COOKIE` first, then a
+   local `account.txt` file for private/local use only.
+2. **Never put a cookie in this repo.** A cookie committed to GitHub
+   stays in the commit history even if you delete the file later, and
+   anyone who can see the repo can log in as the bot account. If a
+   cookie was ever committed or exposed, change the account password /
+   log out all sessions and use a fresh cookie in hosting variables
+   only. Never share the cookie in chat.
 3. Set your owner/admin UID in `config.json`.
-4. Optional API keys go in hosting environment variables, never in code.
-5. After adding `account.txt`, redeploy on your hosting.
+4. Optional API keys and `PANEL_PASSWORD` go in hosting environment
+   variables, never in code.
+5. After setting `ACCOUNT_COOKIE`, redeploy on your hosting.
 
 ## Run
 

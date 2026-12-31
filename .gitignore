@@ -1,6 +1,10 @@
 node_modules/
+account.txt
+account.text
+account2.txt
 appstate.json
 *.log
 *.sqlite
 *.db
 active_account.json
+.env
