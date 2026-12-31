@@ -20,11 +20,16 @@ npm i
 
 ## Setup
 
-1. Put your bot account appState JSON in `account.txt` **on your hosting only**.
-2. Never commit `account.txt` to GitHub and never share it in chat.
-   It is already listed in `.gitignore`.
+1. Put your bot account cookie/appState JSON in `account.txt` at the
+   repo root. The bot reads, in order: the `ACCOUNT_COOKIE` hosting
+   variable, then `account.txt`, `account.text`, `account2.txt`.
+2. **This repo must stay private.** A cookie in GitHub stays in the
+   commit history even if you delete the file later. If the repo ever
+   becomes public or the cookie is exposed, log in again to get a
+   fresh cookie and replace it. Never share the cookie in chat.
 3. Set your owner/admin UID in `config.json`.
 4. Optional API keys go in hosting environment variables, never in code.
+5. After adding `account.txt`, redeploy on your hosting.
 
 ## Run
 

@@ -281,8 +281,12 @@ const currentVersion =
 const accountBaseDir =
   path.dirname(dirAccount);
 
+// Cookie sources, in order: ACCOUNT_COOKIE hosting variable first,
+// then these repo-root files. "account.text" is the common typo of
+// account.txt and is read as a fallback so a misnamed file still works.
 const ACCOUNT_FILES = [
   "account.txt",
+  "account.text",
   "account2.txt"
 ];
 
@@ -717,6 +721,47 @@ function getAccountPath(
   );
 }
 
+const loggedAccountProblems = new Set();
+
+// Why a cookie file cannot be used, by name only — values never logged.
+// Returns null when the file is usable.
+function accountFileProblem(file) {
+  try {
+    if (!existsSync(file) || !statSync(file).isFile()) return "missing";
+    const content = readFileSync(file, "utf8").trim();
+    if (!content || content === "[]" || content === "{}") return "empty";
+    const parsed = detectAndParseAccount(content);
+    if (!parsed) return "invalid";
+    if (parsed.type === "appState") {
+      const val = key => {
+        const item = parsed.data.find(i => i && (i.key || i.name) === key);
+        return item ? String(item.value || "") : "";
+      };
+      if (["c_user", "xs", "datr"].some(k => val(k) === "...")) return "placeholder";
+      return hasRequiredCookies(parsed.data) ? null : "invalid";
+    }
+    if (parsed.type === "cookieString") {
+      if (/(?:c_user|xs|datr)=\.\.\.(?:;|$)/.test(content)) return "placeholder";
+      return /(?:^|;\s*)c_user=\d+/.test(content) && /(?:^|;\s*)xs=[^;\s]+/.test(content) && /(?:^|;\s*)datr=[^;\s]+/.test(content) ? null : "invalid";
+    }
+    return parsed.type === "token" || parsed.type === "netscape" ? null : "invalid";
+  } catch {
+    return "invalid";
+  }
+}
+
+function logAccountFileProblem(file, problem) {
+  const name = path.basename(file);
+  const key = name + ":" + problem;
+  if (loggedAccountProblems.has(key)) return;
+  loggedAccountProblems.add(key);
+  if (problem === "empty" || problem === "placeholder") {
+    log.warn("LOGIN", `${name} is ${problem === "empty" ? "empty" : "a placeholder (values are \"...\")"} — put the real cookie JSON in it. Trying the next cookie source...`);
+  } else if (problem === "invalid") {
+    log.warn("LOGIN", `${name} does not contain a valid cookie (needs c_user/xs/datr). Trying the next cookie source...`);
+  }
+}
+
 function isUsableAccountFile(file) {
   // Existence is not enough: an empty/invalid account2.txt used to count
   // as a switch target, so one transient error switched away from the
@@ -739,7 +784,12 @@ function isUsableAccountFile(file) {
 }
 
 function getExistingAccountFiles() {
-  return getAccountFilePaths().filter(isUsableAccountFile);
+  return getAccountFilePaths().filter(file => {
+    const problem = accountFileProblem(file);
+    if (problem === "missing") return false;
+    if (problem) { logAccountFileProblem(file, problem); return false; }
+    return true;
+  });
 }
 
 function readActiveAccountInfo() {
@@ -796,7 +846,8 @@ function saveActiveAccountInfo(
             "account2.txt"
               ? 2
               : fileName ===
-                "account.txt"
+                "account.txt" ||
+                fileName === "account.text"
                 ? 1
                 : null,
 
@@ -1313,6 +1364,14 @@ async function getAppStateToLogin(
     );
   }
 
+  // Cookie source order: ACCOUNT_COOKIE hosting variable, then
+  // account.txt, account.text, account2.txt. A forced file (account
+  // switch / same-account relogin) skips the variable on purpose.
+  if (!preferredFile) {
+    const envFirst = getAppStateFromEnv();
+    if (envFirst) return envFirst;
+  }
+
   // Refreshed session on a persistent volume beats the repo cookie —
   // UNLESS account.txt is fresh: a newer account file, or one for a
   // different c_user, is the owner deliberately replacing the cookie,
@@ -1323,8 +1382,8 @@ async function getAppStateToLogin(
       if (hasRequiredCookies(volState)) {
         let freshAccountWins = false;
         try {
-          const acctPath = getAccountPath("account.txt");
-          if (existsSync(acctPath) && isUsableAccountFile(acctPath)) {
+          const acctPath = getAccountFilePaths().find(f => isUsableAccountFile(f));
+          if (acctPath) {
             const acctId = getAccountIdFromFile(acctPath);
             const volId = getAccountIdFromAppState(volState);
             const acctMtime = statSync(acctPath).mtimeMs;
@@ -1335,7 +1394,7 @@ async function getAppStateToLogin(
           }
         } catch {}
         if (freshAccountWins) {
-          log.info("SESSION", "Fresh account.txt is newer/different — using it over the saved volume session.");
+          log.info("SESSION", `Fresh ${path.basename(acctPath)} is newer/different — using it over the saved volume session.`);
         } else {
           log.info("SESSION", "Using refreshed session from persistent volume (survives redeploy).");
           return volState;
@@ -1399,7 +1458,7 @@ async function getAppStateToLogin(
 
     log.error(
       "LOGIN",
-      "No account credentials found!"
+      "No account credentials found! Put the real cookie JSON in account.txt at the repo root (or set the ACCOUNT_COOKIE hosting variable), then redeploy."
     );
 
     throw new Error("No account credentials found");
@@ -1510,6 +1569,7 @@ async function getAppStateToLogin(
             "ACCOUNT",
             `Currently using account: ${fileName}`
           );
+          console.log("[RY LOGIN] cookie source=" + fileName);
 
           return appState;
         }
@@ -1614,7 +1674,7 @@ function getAppStateFromEnv() {
       log.info("SESSION", "Using cookie from hosting variable (ACCOUNT_COOKIE).");
       return state;
     }
-    log.warn("SESSION", "Hosting-variable cookie is missing c_user/xs/datr — ignoring it.");
+    log.warn("SESSION", raw.includes("\"...\"") || raw.includes("=...") ? "Hosting-variable cookie is a placeholder (values are \"...\") — put the real cookie JSON in ACCOUNT_COOKIE. Trying cookie files..." : "Hosting-variable cookie is missing c_user/xs/datr — ignoring it. Trying cookie files...");
   } catch (e) {
     log.warn("SESSION", `Hosting-variable cookie parse failed: ${e.message}`);
   }
@@ -3145,7 +3205,8 @@ global.RyChatBot.getCurrentAccount =
         "account2.txt"
           ? 2
           : file ===
-            "account.txt"
+            "account.txt" ||
+            file === "account.text"
             ? 1
             : null,
 
