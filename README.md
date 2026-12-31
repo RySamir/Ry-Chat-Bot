@@ -102,6 +102,26 @@ If logs say `Account.txt is empty (1 bytes, cookie nai)`, the cookie
 was not saved in the file — paste the cookie in `Account.txt`, commit,
 then redeploy.
 
+## Safety / anti-report hardening
+
+Honest limit first: **no code can stop Facebook reports, checkpoint,
+restriction or ban.** Anyone can still report the bot account, and
+Facebook decides. What this fork does is reduce spam-like triggers:
+
+- Send queue with 1.2–2s gaps, typing indicator off, presence/seen off
+- Per-user limit 8 commands/min, per-group 15/min, 5s cooldown floor
+  (owner 1s), group command gap 4s, duplicate command suppression
+- Baby/chat 6s cooldown, bot never replies to its own messages
+- Mass commands (tag, all, notification, mention, broadcast, kickall…)
+  are bot-admin only; outgoing mentions capped at 20, links at 3
+- `autosticker`, `autoreact`, `typingindicator` are not loaded
+- Error replies are short and rate-limited per group
+
+Safer use: run a separate bot account (not your main), keep the fork
+private, use a fresh cookie after any exposure, do not run the same
+cookie in two bots at once, and do not spam groups the bot was not
+invited to. These settings reduce risk; they are not a guarantee.
+
 ## License
 
 MIT

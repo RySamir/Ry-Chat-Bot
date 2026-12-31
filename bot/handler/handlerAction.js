@@ -1,4 +1,5 @@
 const createFuncMessage = global.utils.message;
+const ryGuard = require("../../func/ryGuard.js");
 const handlerCheckDB = require("./handlerCheckData.js");
 
 module.exports = (api, threadModel, userModel, dashBoardModel, globalModel, usersData, threadsData, dashBoardData, globalData) => {
@@ -9,6 +10,8 @@ module.exports = (api, threadModel, userModel, dashBoardModel, globalModel, user
 		let __chain = Promise.resolve();
 		let __lastSend = 0;
 		api.sendMessage = function (...args) {
+			// Ry Guard: mass mention/link/body cap (spam trigger komano)
+			if (args.length) args[0] = ryGuard.capOutgoing(args[0]);
 			const run = async () => {
 				const wait = Math.max(0, 1200 + Math.random() * 800 - (Date.now() - __lastSend));
 				if (wait) await new Promise(r => setTimeout(r, wait));

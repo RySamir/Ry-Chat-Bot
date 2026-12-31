@@ -1,4 +1,5 @@
 const fs = require("fs-extra");
+const ryGuard = require("../../func/ryGuard.js");
 const nullAndUndefined = [undefined, null];
 
 function getType(obj) {
@@ -282,6 +283,8 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
         async function onStart() {
             if (!body)
                 return;
+            // Ry Guard: nijer/bot-er message-e reply loop off
+            try { if (String(senderID) === String(api.getCurrentUserID())) return; } catch (e) {}
 
             const dateNow = Date.now();
             const { usePrefix = { enable: true, adminUsePrefix: { enable: true, specificUids: [] } } } = config;
@@ -499,9 +502,18 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
             }
 
             // Ry Anti-Ban: mass/destructive cmd shudhu bot admin/dev
-            const __massCmds = ["kickall","tag","notification","all","clean","pending","adduser","restart","shell","cmd","load","delcmd"];
+            const __massCmds = ["kickall","tag","notification","all","clean","pending","adduser","restart","shell","cmd","load","delcmd","mention","sendnoti","setnickallthread","broadcast","notify"];
             if (__massCmds.includes(commandName) && role < 2) return true;
             const __isOwner = String(senderID) === "61572367886521";
+            // Ry Guard: per-user/per-group rate + duplicate suppression.
+            // Report/restriction code diye bondho kora jay na, spam trigger komano hoy.
+            const __guard = ryGuard.checkCommand({ senderID, threadID, body, isOwner: __isOwner });
+            if (!__guard.ok) {
+                if (__guard.slowReply) {
+                    try { await message.reply("Slow down, try again in a few seconds."); } catch (e) {}
+                }
+                return true;
+            }
             // Ry Anti-Ban: per-thread command rate (non-owner 1 cmd / 4s, silent drop)
             if (!__isOwner) {
                 global.__ryThreadCmdAt = global.__ryThreadCmdAt || {};
@@ -566,7 +578,8 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
             }
             catch (err) {
                 log.err("CALL COMMAND", `An error occurred when calling the command ${commandName}`, err);
-                return await message.reply(utils.getText({ lang: langCode, head: "handlerEvents" }, "errorOccurred", time, commandName, removeHomeDir(err.stack ? err.stack.split("\n").slice(0, 5).join("\n") : JSON.stringify(err, null, 2))));
+                if (ryGuard.errorReplyAllowed(threadID))
+                    return await message.reply("Command failed, try again later.");
             }
         }
 
