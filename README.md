@@ -23,26 +23,32 @@ Same simple system as other forks — cookie in `Account.txt`, deploy, run:
    Change visibility → Make private), so nobody can see your cookie.
 3. Open **`Account.txt`** in your fork, delete the instruction lines
    and paste your own bot account cookie/appState JSON there. Commit.
-4. Set your owner/admin UID in `config.json`.
-5. Deploy your fork on **Render** or **Railway** (or any Node.js hosting):
-   - Render: New → Blueprint → choose your fork.
-   - Railway: New Project → Deploy from GitHub repo → choose your fork.
-6. Wait for `LOGIN SUCCESS` in the deploy logs, then test `.help`
+   Also set your owner/admin UID in `config.json`.
+4. Deploy your fork:
+   - **Render**: New → Blueprint → choose your fork
+     (the included `render.yaml` + `Dockerfile` set everything up).
+   - **Railway**: New Project → Deploy from GitHub repo → choose your
+     fork (the included `railway.json` + `Dockerfile` set everything
+     up; Railway gives the port automatically).
+5. Wait for `LOGIN SUCCESS` in the deploy logs, then test `.help`
    in a Messenger group.
 
 That is all. No Environment variable setup is needed — the bot reads
-the cookie from `Account.txt` first.
+the cookie from `Account.txt`, like other forks. If `Account.txt` has
+no cookie yet, the bot stays alive and the log says exactly what to do;
+it never crashes with a FATAL error.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/RySamir/Ry-Chat-Bot)
+
+The button above deploys this public repo as-is (no cookie, bot waits).
+For your own running bot, use the fork steps above so your cookie
+stays in your private fork.
 
 > ⚠️ Never put a real cookie in a **public** repo. Anyone who can see
 > it can log in as the bot account, and the cookie stays in commit
 > history even if you delete it later. Fork private first, then paste.
 > If a cookie was ever exposed, change the account password / log out
 > all sessions and use a fresh cookie.
-
-Optional: instead of the file, you may set `ACCOUNT_COOKIE` in your
-hosting Environment/Variables — it is used only as a fallback when
-`Account.txt` has no real cookie. `PANEL_PASSWORD` (8+ characters) is
-also optional, for the dashboard file editor.
 
 ## Install
 

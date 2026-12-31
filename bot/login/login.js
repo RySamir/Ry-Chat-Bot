@@ -2181,7 +2181,7 @@ function classifySessionError(error) {
   const text = getErrorText(error);
   if (text.includes("checkpoint")) return "checkpoint (Facebook security check — open the bot account in a browser and complete it; code cannot fix this)";
   if (text.includes("disabled") || text.includes("suspended") || text.includes("locked") || text.includes("restricted")) return "account restricted/disabled by Facebook (code cannot fix this)";
-  if (text.includes("not logged in") || text.includes("session expired") || text.includes("invalid cookie") || text.includes("login required")) return "session expired / cookie no longer valid";
+  if (text.includes("not logged in") || text.includes("session expired") || text.includes("invalid cookie") || text.includes("cookie dead") || text.includes("fresh cookie") || text.includes("login required")) return "session expired / cookie no longer valid";
   return "transient connection error";
 }
 
@@ -2450,6 +2450,9 @@ async function startBotInternal(
             "LOGIN FACEBOOK",
             `Detected error: ${errorText || "unknown"}`
           );
+
+          // Plain words for fork users reading deploy logs.
+          console.log(`[RY LOGIN] Login hoyni: ${classifySessionError(error)}. Account.txt-te fresh cookie bosiye redeploy dao. Bot crash korbe na, nijei abar try korbe.`);
 
           const expired =
             isLoginExpired(

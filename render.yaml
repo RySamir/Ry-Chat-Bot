@@ -1,11 +1,8 @@
 services:
   - type: web
     name: ry-chat-bot
-    runtime: node
+    runtime: docker
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /health
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
