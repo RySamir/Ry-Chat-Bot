@@ -1,4 +1,1 @@
-// Delete these lines and paste your own bot cookie/appState JSON here.
-// Example shape:
-// [{"key":"c_user","value":"..."},{"key":"xs","value":"..."},{"key":"datr","value":"..."}]
-// Make your fork PRIVATE before putting a real cookie, or everyone can see it.
+
