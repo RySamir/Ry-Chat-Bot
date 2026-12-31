@@ -9,7 +9,8 @@ const path = defaultRequire("path");
 const readline = defaultRequire("readline");
 const fs = defaultRequire("fs-extra");
 const QRCodeReader = defaultRequire("qrcode-reader");
-const Canvas = defaultRequire("canvas");
+let Canvas = null;
+try { Canvas = defaultRequire("canvas"); } catch (_) { console.log("[RY LOGIN] canvas native module nai, QR image login off, bot cholbe."); }
 const fcaPackageName = "ry-fca0.1";
 const fca = defaultRequire("ry-fca0.1");
 
@@ -624,6 +625,7 @@ const qr =
 
 qr.readQrCode =
   async function(filePath) {
+    if (!Canvas) throw new Error("canvas module not available on this hosting");
     const image =
       await Canvas.loadImage(
         filePath

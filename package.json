@@ -59,15 +59,15 @@
     "ry-fca0.1": "^0.1.0"
   },
   "scripts": {
-    "start": "set NODE_ENV=&& node index.js",
-    "dev": "set NODE_ENV=development&& node index.js",
-    "prod": "set NODE_ENV=production&& node index.js"
+    "start": "node index.js",
+    "dev": "NODE_ENV=development node index.js",
+    "prod": "NODE_ENV=production node index.js"
   },
   "author": "Ry Samir",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Samir311-c/Ry-Chat-Bot.git"
+    "url": "git+https://github.com/RySamir/Ry-Chat-Bot.git"
   },
   "keywords": [
     "ry-chat-bot",
@@ -78,9 +78,9 @@
     "mqtt"
   ],
   "bugs": {
-    "url": "https://github.com/Samir311-c/Ry-Chat-Bot/issues"
+    "url": "https://github.com/RySamir/Ry-Chat-Bot/issues"
   },
-  "homepage": "https://github.com/Samir311-c/Ry-Chat-Bot#readme",
+  "homepage": "https://github.com/RySamir/Ry-Chat-Bot#readme",
   "private": true,
   "peerDependencies": {
     "typescript": "^5"

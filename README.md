@@ -8,6 +8,8 @@ Ry Chat Bot is Ry Samir's own Messenger bot fork, powered by
 [ry-fca0.1](https://www.npmjs.com/package/ry-fca0.1) from npm.
 Prefix: `.` (dot)
 
+> **Fork users:** make your fork **private**, paste your cookie in `Account.txt`, then deploy. That is all.
+
 > Unofficial project. Not affiliated with Meta, Facebook or Messenger.
 > Use a separate bot account, not your main account. No bot can promise
 > no logout, no checkpoint and no ban.
