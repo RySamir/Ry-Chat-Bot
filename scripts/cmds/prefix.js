@@ -31,10 +31,49 @@ async function saveThreadPrefix(threadsData, threadID, newPrefix) {
 	return (back || null) === (newPrefix || null);
 }
 
+// Ek-i message-e onStart ar onChat duitai trigger hole jeno matro
+// EKTA reply jay: prothom handler messageID claim kore, ditiyo-ta chup.
+function claimPrefixReply(event) {
+	const id = event && event.messageID;
+	if (!id) return true;
+	const seen = global.__ryPrefixSeen || (global.__ryPrefixSeen = new Set());
+	if (seen.has(id)) return false;
+	seen.add(id);
+	if (seen.size > 500) seen.clear();
+	setTimeout(() => seen.delete(id), 60000).unref?.();
+	return true;
+}
+
+async function sendPrefixCard({ event, message, threadsData }) {
+	const systemPrefix = global.RyChatBot.config.prefix;
+	let groupPrefix = systemPrefix;
+	try { groupPrefix = global.utils.getPrefix(event.threadID); } catch (e) { /* fallback */ }
+	let groupName = "Unknown Group";
+	try {
+		const threadInfo = await threadsData.get(event.threadID);
+		groupName = threadInfo?.threadName || groupName;
+	} catch (e) { /* fallback */ }
+	const time = moment().tz("Asia/Dhaka").format("hh:mm A");
+	const date = moment().tz("Asia/Dhaka").format("DD MMM YYYY");
+	const body =
+`╭─〔 🤖 𝐁𝐎𝐓 𝐏𝐑𝐄𝐅𝐈𝐗 〕─╮
+│ 🌐 𝐆𝐑𝐎𝐔𝐏 𝐍𝐀𝐌𝐄  —> ${groupName}
+│ ⚡ 𝐏𝐑𝐄𝐅𝐈𝐗 ─>「 ${systemPrefix} 」
+│ 💬 𝐆𝐑𝐎𝐔𝐏  ─>『 ${groupPrefix} 』
+│ 🕐 𝐓𝐈𝐌𝐄  ─>  ${time} • ${date}
+│ ⚙️ 𝐒𝐘𝐒𝐓𝐄𝐌  •   𝐎𝐍𝐋𝐈𝐍𝐄
+╰─〔 ✦𝐏𝐎𝐖𝐄𝐑𝐄𝐃 𝐁𝐘 Ry Samir✦ 〕─╯`;
+	try {
+		return await message.reply({ body, textEffect: "avatar_love" });
+	} catch (e) {
+		return message.reply(body);
+	}
+}
+
 module.exports = {
 	config: {
 		name: "prefix",
-		version: "4.2",
+		version: "4.3",
 		author: "Ry Samir",
 		countDown: 5,
 		role: 0,
@@ -50,17 +89,15 @@ module.exports = {
 			successGlobal: "✅ Global prefix changed!\n🆕 New prefix: %1",
 			successThisThread: "✅ Group prefix changed!\n🆕 New prefix: %1\n👉 Ekhon ei group-e %1help diye test koro",
 			invalid: "❌ Prefix 1-3 character hote hobe, space/letter/number hobe na.\nExample: prefix !",
-			saveFailed: "❌ Prefix save hoy nai, abar try koro.",
-			current: "⚡ System prefix: 「 %1 」\n💬 Ei group-er prefix: 『 %2 』\n\nChange: %2prefix <newPrefix>\nReset: %2prefix reset"
+			saveFailed: "❌ Prefix save hoy nai, abar try koro."
 		}
 	},
 
 	onStart: async function ({ message, role, args, event, threadsData, getLang }) {
 		const systemPrefix = global.RyChatBot.config.prefix;
 		if (!args[0]) {
-			let groupPrefix = systemPrefix;
-			try { groupPrefix = global.utils.getPrefix(event.threadID); } catch (e) { /* fallback */ }
-			return message.reply(getLang("current", systemPrefix, groupPrefix));
+			if (!claimPrefixReply(event)) return;
+			return sendPrefixCard({ event, message, threadsData });
 		}
 
 		if (args[0] == "reset") {
@@ -108,28 +145,7 @@ module.exports = {
 	onChat: async function ({ event, message, threadsData }) {
 		if (!event.body || event.body.toLowerCase() !== "prefix") return;
 		if (!((global.RyChatBot.config.adminBot || []).map(String).includes(String(event.senderID)))) return;
-
-		const systemPrefix = global.RyChatBot.config.prefix;
-		const groupPrefix = global.utils.getPrefix(event.threadID);
-
-		const threadInfo = await threadsData.get(event.threadID);
-		const groupName = threadInfo?.threadName || "Unknown Group";
-
-		const time = moment().tz("Asia/Dhaka").format("hh:mm A");
-		const date = moment().tz("Asia/Dhaka").format("DD MMM YYYY");
-
-		const body =
-`╭─〔 🤖 𝐁𝐎𝐓 𝐏𝐑𝐄𝐅𝐈𝐗 〕─╮
-│ 🌐 𝐆𝐑𝐎𝐔𝐏 𝐍𝐀𝐌𝐄  —> ${groupName}
-│ ⚡ 𝐏𝐑𝐄𝐅𝐈𝐗 ─>「 ${systemPrefix} 」
-│ 💬 𝐆𝐑𝐎𝐔𝐏  ─>『 ${groupPrefix} 』
-│ 🕐 𝐓𝐈𝐌𝐄  ─>  ${time} • ${date}
-│ ⚙️ 𝐒𝐘𝐒𝐓𝐄𝐌  •   𝐎𝐍𝐋𝐈𝐍𝐄
-╰─〔 ✦𝐏𝐎𝐖𝐄𝐑𝐄𝐃 𝐁𝐘 Ry Samir✦ 〕─╯`;
-		try {
-			return await message.reply({ body, textEffect: "avatar_love" });
-		} catch (e) {
-			return message.reply(body);
-		}
+		if (!claimPrefixReply(event)) return;
+		return sendPrefixCard({ event, message, threadsData });
 	}
 };
