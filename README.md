@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/ry-chat-bot-banner.svg" alt="Ry Chat Bot by Ry Samir" width="100%"></p>
+
 # Ry Chat Bot
 
 **Author: Ry Samir** · Version: `1.0.0`
@@ -38,11 +40,10 @@ ffinfo. Run `.help` in Messenger for the full category-wise list.
 Without the prefix, commands work for admin/owner only.
 Baby/bot chat answers everyone with a plain reply.
 
-## Effects (13)
+## Effects
 
 `love`, `gift_wrap`, `celebration`, `fire`, `halloween`, `nom_nom_dash`,
-`new_years`, `valentines_day`, `anti_valentines`, `avatar_love`,
-`avatar_anger`, `avatar_laugh`, `avatar_cry`
+`new_years`, `valentines_day`, `anti_valentines`
 
 ## License
 
