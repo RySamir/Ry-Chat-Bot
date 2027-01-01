@@ -83,6 +83,7 @@
     "nickname.js",
     "note.js",
     "notification.js",
+    "owner.js",
     "pair.js",
     "pair2.js",
     "pair3.js",
