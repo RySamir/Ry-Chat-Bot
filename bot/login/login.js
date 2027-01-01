@@ -410,7 +410,10 @@ function noteListenAuthError(accountFile, error, where) {
   return true;
 }
 
-// Lightweight session keep-alive: refresh fb_dtsg every 20 minutes if
+// Lightweight session keep-alive: refresh fb_dtsg every 6 hours if
+// (v0.1.3 fix: every 20m was a full page load whose token was discarded
+// by old FCA — excess page loads from hosting IP look like automation.
+// fb_dtsg stays valid for days; MQTT keepalive holds the session.)
 // the FCA supports it, else verify the exported appState still holds
 // c_user+xs. No presence, no seen/read marks, no message spam — those
 // are off on purpose (anti-restriction).
@@ -471,7 +474,7 @@ function startSessionKeepAlive(api, accountFile) {
       // One failed refresh is not a logout; MQTT error path decides.
       console.log(`[RY SESSION] keep-alive refresh failed (not logout proof): ${e && e.message ? e.message : e}`);
     }
-  }, 20 * 60 * 1000);
+  }, 6 * 60 * 60 * 1000);
   if (global.RyChatBot._sessionKeepAliveTimer.unref) global.RyChatBot._sessionKeepAliveTimer.unref();
 }
 
